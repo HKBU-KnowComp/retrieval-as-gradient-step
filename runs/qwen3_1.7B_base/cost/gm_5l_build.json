@@ -1,0 +1,26 @@
+{
+ "config": {
+  "cmd": "gm",
+  "run": "qwen3_1.7B_base",
+  "store": "news2026_20M",
+  "store_tokens": 20000000.0,
+  "eval": "news2026_val",
+  "out": "runs/qwen3_1.7B_base/cost/gm_5l_build.json",
+  "targets": [
+   "2o",
+   "9o",
+   "16o",
+   "23o",
+   "27o"
+  ],
+  "ring": true
+ },
+ "gpu": "Tesla V100-PCIE-32GB",
+ "store_tokens": 19999744,
+ "build_s": 4923.638070596,
+ "build_gpu_hours": 1.3676772418322223,
+ "bytes_per_token_per_layer": {
+  "keys_fp16": 512,
+  "vals_int8": 2052
+ }
+}

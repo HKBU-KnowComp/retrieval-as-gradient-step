@@ -1,0 +1,5 @@
+{
+ "hf": "Qwen/Qwen3-0.6B-Base",
+ "tokenizer": "qwen3",
+ "dtype": "float32"
+}

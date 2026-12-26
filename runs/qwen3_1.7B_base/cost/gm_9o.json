@@ -1,0 +1,44 @@
+{
+ "config": {
+  "cmd": "gm",
+  "run": "qwen3_1.7B_base",
+  "store": "news2026_20M",
+  "store_tokens": 20000000.0,
+  "eval": "news2026_val",
+  "out": "runs/qwen3_1.7B_base/cost/gm_9o.json",
+  "targets": [
+   "9o"
+  ],
+  "ring": false
+ },
+ "gpu": "Tesla V100-PCIE-32GB",
+ "store_tokens": 19999744,
+ "build_s": 4755.591175657002,
+ "build_gpu_hours": 1.3209975487936116,
+ "bytes_per_token_per_layer": {
+  "keys_fp16": 512,
+  "vals_int8": 2052
+ },
+ "inference": {
+  "eval": "news2026_val",
+  "windows": 512,
+  "scored_tokens": 98816,
+  "base": {
+   "s": 12.609778837999329,
+   "ms_per_token": 0.12760867509309554,
+   "nll": 2.3564977645874023
+  },
+  "gm_1l": {
+   "s": 93.57263300900013,
+   "ms_per_token": 0.9469380769207428,
+   "x_base": 7.420640299179616,
+   "nll": 2.2467522621154785
+  },
+  "gm_5l": {
+   "s": 416.6602703360004,
+   "ms_per_token": 4.216526375647672,
+   "x_base": 33.04263109519436,
+   "nll": 2.2383904457092285
+  }
+ }
+}

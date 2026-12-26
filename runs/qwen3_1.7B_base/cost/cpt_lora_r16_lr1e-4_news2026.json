@@ -1,0 +1,55 @@
+{
+ "config": {
+  "base": "Qwen/Qwen3-1.7B-Base",
+  "train_file": "news2026_20M.npz",
+  "replay_file": "",
+  "replay_frac": 0.0,
+  "r": 16,
+  "alpha": 32.0,
+  "lr": 0.0001,
+  "seq": 2048,
+  "global_bs": 128,
+  "micro": 4,
+  "warmup": 10,
+  "seed": 0,
+  "evals": [
+   "news2026_val",
+   "fineweb_val",
+   "code_val"
+  ],
+  "out": "runs/qwen3_1.7B_base/cost/cpt_lora_r16_lr1e-4_news2026.json",
+  "mode": "lora",
+  "n_train": 17432576,
+  "steps": 76,
+  "train_s": 11101.383928537369,
+  "gpu_hours": 3.083717757927047
+ },
+ "plain_test": {
+  "news2026_val": 2.3821625661157997,
+  "fineweb_val": 2.3834067425651986,
+  "code_val": 1.1578438796870256
+ },
+ "final": {
+  "news2026_val": {
+   "diff": -0.08908634294316635,
+   "ci95": [
+    -0.0967607264897371,
+    -0.0814770717101432
+   ]
+  },
+  "fineweb_val": {
+   "diff": 0.0358083661322342,
+   "ci95": [
+    0.03240218238665004,
+    0.03917485352845651
+   ]
+  },
+  "code_val": {
+   "diff": 0.011126664245182685,
+   "ci95": [
+    0.00953380352898304,
+    0.012815695728049886
+   ]
+  }
+ }
+}

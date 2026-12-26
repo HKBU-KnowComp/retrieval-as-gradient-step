@@ -1,0 +1,93 @@
+{
+ "run": "qwen3_4B_base",
+ "config": {
+  "run": "qwen3_4B_base",
+  "n": 512,
+  "K": 16,
+  "lams": [
+   0.1,
+   0.25,
+   0.5,
+   0.9
+  ],
+  "knn_k": 32,
+  "knn_temp": 0.3,
+  "knn_store_tokens": 20000000.0,
+  "L": 256,
+  "Q": 257,
+  "prefix": 64,
+  "retriever": "dense",
+  "stores": [
+   "news2026_20M"
+  ],
+  "evals": [
+   "news2026_val",
+   "fineweb_val",
+   "code_val"
+  ],
+  "in_store_tokens": 20000000.0,
+  "host_store": false,
+  "ivf_lists": 0,
+  "nprobe": 8,
+  "n_boot": 2000,
+  "save_lps": "runs/qwen3_4B_base/docs_size_news_lps.npz",
+  "doc_file": "",
+  "doc_store_tokens": 0,
+  "skip_knn": true,
+  "doc_bs": 16,
+  "out": "runs/qwen3_4B_base/docs_size_news.json"
+ },
+ "results": {
+  "news2026_val/news2026_20M_store": {
+   "nll": {
+    "none": 2.1985721588134766,
+    "docs": 1.959823883806581
+   },
+   "minus_none": {
+    "docs": {
+     "diff": -0.23874846080574924,
+     "ci95": [
+      -0.2743211984289303,
+      -0.20361823436904705
+     ]
+    }
+   }
+  },
+  "fineweb_val/news2026_20M_store": {
+   "nll": {
+    "none": 2.252845287322998,
+    "docs": 2.252035809054793
+   },
+   "minus_none": {
+    "docs": {
+     "diff": -0.0008094835432740738,
+     "ci95": [
+      -0.002213321114089367,
+      0.0005249522754009155
+     ]
+    }
+   }
+  },
+  "code_val/news2026_20M_store": {
+   "nll": {
+    "none": 1.061621069908142,
+    "docs": 1.05661930062492
+   },
+   "minus_none": {
+    "docs": {
+     "diff": -0.005001722683441989,
+     "ci95": [
+      -0.006238781368558242,
+      -0.0038437555547999763
+     ]
+    }
+   }
+  }
+ },
+ "doc_windows": {
+  "news2026_20M": 47761
+ },
+ "timing": {
+  "doc_index/news2026_20M": 0.7898571491241455
+ }
+}

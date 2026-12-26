@@ -1,0 +1,47 @@
+{
+ "config": {
+  "cmd": "build",
+  "run": "rt2B_r40M_s0",
+  "stores": [
+   "fineweb2B"
+  ],
+  "knn_store_tokens": 2000000000.0,
+  "streaming": true,
+  "ivfpq_lists": 131072,
+  "pq_m": 32,
+  "lm_runs": [
+   "rt2B_r20M_s0",
+   "rt2B_r40M_s0",
+   "rt2B_r85M_s0",
+   "rt2B_r150M_s0",
+   "rt2B_r300M_s0"
+  ],
+  "out_dir": "runs/latency"
+ },
+ "lm_ms": {
+  "rt2B_r20M_s0": {
+   "query": 5.269772023893893,
+   "docs": 22.530957066919655
+  },
+  "rt2B_r40M_s0": {
+   "query": 6.892178964335471,
+   "docs": 34.5174620160833
+  },
+  "rt2B_r85M_s0": {
+   "query": 9.989776997826993,
+   "docs": 55.0927750300616
+  },
+  "rt2B_r150M_s0": {
+   "query": 13.104968005791306,
+   "docs": 81.17167797172442
+  },
+  "rt2B_r300M_s0": {
+   "query": 19.068147463258356,
+   "docs": 134.756522544194
+  }
+ },
+ "build_s": 20886.415793418884,
+ "write_s": 316.8970539569855,
+ "ntotal": 2000000000,
+ "code_bytes": 80000000000
+}

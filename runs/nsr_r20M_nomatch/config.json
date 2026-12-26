@@ -1,0 +1,29 @@
+{
+ "name": "nsr_r20M_nomatch",
+ "run": "rt2B_r20M_s0",
+ "store_lo": 100000000.0,
+ "store_tokens": 20000000.0,
+ "query_hi": 400000000.0,
+ "tokens": 12000000.0,
+ "bs": 8,
+ "Q": 257,
+ "min_pos": 32,
+ "k": 32,
+ "p_in_store": 0.15,
+ "p_corrupt": 0.1,
+ "keep_rates": [
+  1.0,
+  0.5,
+  0.25
+ ],
+ "lr": 0.001,
+ "warmup": 300,
+ "ablate": [
+  "match"
+ ],
+ "exact_search": false,
+ "seed": 0,
+ "steps": 6696,
+ "n_params": 1213188,
+ "spec": "nsr"
+}

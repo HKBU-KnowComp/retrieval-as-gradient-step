@@ -1,0 +1,70 @@
+{
+ "config": {
+  "cmd": "bench",
+  "index": "runs/latency/r40M_s2B.faissindex",
+  "queries": "runs/latency/r40M_s2B_queries.npy",
+  "nprobes": [
+   16,
+   64,
+   256
+  ],
+  "k": 32,
+  "reps": 30,
+  "batch": 32768,
+  "out": "runs/latency/bench_s2B.json"
+ },
+ "cpus": 40,
+ "gpus": 4,
+ "threads": 40,
+ "load_s": 243.15121364593506,
+ "cpu": {
+  "16": {
+   "per_query_ms": 299.5809059939347,
+   "batched_ms_per_query": 230.47419278918824
+  },
+  "64": {
+   "per_query_ms": 1071.873979526572,
+   "batched_ms_per_query": 815.1629743206286
+  },
+  "256": {
+   "per_query_ms": 3324.642135936301,
+   "batched_ms_per_query": 2855.238845789245
+  }
+ },
+ "cpu_precomputed_table_bytes_before": 0,
+ "cpu_precomputed_table_bytes": 4294967296,
+ "cpu_precomputed": {
+  "16": {
+   "per_query_ms": 386.5473015466705,
+   "batched_ms_per_query": 215.50171124999906
+  },
+  "64": {
+   "per_query_ms": 1010.788366489578,
+   "batched_ms_per_query": 755.6073335390465
+  },
+  "256": {
+   "per_query_ms": 3162.9309605341405,
+   "batched_ms_per_query": 2677.9149964222597
+  }
+ },
+ "gpu_copy_s": 322.04751777648926,
+ "gpu": {
+  "16": {
+   "per_query_ms": 4.951803013682365,
+   "batched_ms_per_query": 3.504595937556587
+  },
+  "64": {
+   "per_query_ms": 14.831106003839523,
+   "batched_ms_per_query": 13.58596843056148
+  },
+  "256": {
+   "per_query_ms": 149.34234000975266,
+   "batched_ms_per_query": 148.1818961483441
+  }
+ },
+ "gpu_cpu_topk_overlap": {
+  "16": 0.9948654174804688,
+  "64": 0.9948501586914062,
+  "256": 0.994842529296875
+ }
+}

@@ -1,0 +1,93 @@
+{
+ "run": "qwen3_1.7B_base",
+ "config": {
+  "run": "qwen3_1.7B_base",
+  "n": 512,
+  "K": 16,
+  "lams": [
+   0.1,
+   0.25,
+   0.5,
+   0.9
+  ],
+  "knn_k": 32,
+  "knn_temp": 0.3,
+  "knn_store_tokens": 20000000.0,
+  "L": 256,
+  "Q": 257,
+  "prefix": 64,
+  "retriever": "dense",
+  "stores": [
+   "wiki20M"
+  ],
+  "evals": [
+   "wikipedia_val",
+   "fineweb_val",
+   "code_val"
+  ],
+  "in_store_tokens": 20000000.0,
+  "host_store": false,
+  "ivf_lists": 0,
+  "nprobe": 8,
+  "n_boot": 2000,
+  "save_lps": "runs/qwen3_1.7B_base/docs_size_wiki_lps.npz",
+  "doc_file": "",
+  "doc_store_tokens": 0,
+  "skip_knn": true,
+  "doc_bs": 16,
+  "out": "runs/qwen3_1.7B_base/docs_size_wiki.json"
+ },
+ "results": {
+  "wikipedia_val/wiki20M_store": {
+   "nll": {
+    "none": 2.2334747314453125,
+    "docs": 2.1959530644994096
+   },
+   "minus_none": {
+    "docs": {
+     "diff": -0.03752153446526697,
+     "ci95": [
+      -0.04335626403583299,
+      -0.03252619352706596
+     ]
+    }
+   }
+  },
+  "fineweb_val/wiki20M_store": {
+   "nll": {
+    "none": 2.387991189956665,
+    "docs": 2.3911531297909403
+   },
+   "minus_none": {
+    "docs": {
+     "diff": 0.0031620828068424063,
+     "ci95": [
+      0.002063704425826479,
+      0.004243776935526585
+     ]
+    }
+   }
+  },
+  "code_val/wiki20M_store": {
+   "nll": {
+    "none": 1.1726950407028198,
+    "docs": 1.1677105668851087
+   },
+   "minus_none": {
+    "docs": {
+     "diff": -0.0049844441408990175,
+     "ci95": [
+      -0.006434889458476206,
+      -0.0035717164383633625
+     ]
+    }
+   }
+  }
+ },
+ "doc_windows": {
+  "wiki20M": 45434
+ },
+ "timing": {
+  "doc_index/wiki20M": 0.6999359130859375
+ }
+}

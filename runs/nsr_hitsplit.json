@@ -1,0 +1,176 @@
+{
+ "wikipedia_val__fineweb": {
+  "hit_share": 0.5614070595854922,
+  "base": 3.8216811543589224,
+  "nsr_r20M": {
+   "gain": -0.026657020703456786,
+   "gain_from_hits": -0.02921638929789372,
+   "gain_from_misses": 0.0025593685944369296
+  },
+  "nsr_r20M_noprior": {
+   "gain": -0.02805045930915249,
+   "gain_from_hits": -0.031600690822326916,
+   "gain_from_misses": 0.0035502315131744214
+  },
+  "nsr_r20M_redund": {
+   "gain": -0.14906707598598665,
+   "gain_from_hits": -0.03504700235140571,
+   "gain_from_misses": -0.11402007363458094
+  },
+  "nsr_r20M_shift": {
+   "gain": -0.027585532370260325,
+   "gain_from_hits": -0.03479616967981849,
+   "gain_from_misses": 0.00721063730955816
+  },
+  "nsr_r20M_topicredund": {
+   "gain": -0.1647032634451593,
+   "gain_from_hits": -0.030574001569306782,
+   "gain_from_misses": -0.13412926187585253
+  }
+ },
+ "fineweb_val__fineweb": {
+  "hit_share": 0.6061771373056994,
+  "base": 3.334291689304504,
+  "nsr_r20M": {
+   "gain": -0.023924834621918047,
+   "gain_from_hits": -0.029464658855421707,
+   "gain_from_misses": 0.005539824233503659
+  },
+  "nsr_r20M_noprior": {
+   "gain": -0.02456522870936577,
+   "gain_from_hits": -0.0319189837179213,
+   "gain_from_misses": 0.007353755008555525
+  },
+  "nsr_r20M_redund": {
+   "gain": -0.02062144845839844,
+   "gain_from_hits": -0.034029769443125746,
+   "gain_from_misses": 0.013408320984727308
+  },
+  "nsr_r20M_shift": {
+   "gain": -0.024589815569512438,
+   "gain_from_hits": -0.03568060193725306,
+   "gain_from_misses": 0.011090786367740623
+  },
+  "nsr_r20M_topicredund": {
+   "gain": -0.0193504548759313,
+   "gain_from_hits": -0.02940181855731479,
+   "gain_from_misses": 0.01005136368138349
+  }
+ },
+ "wikipedia_val__wikipedia": {
+  "hit_share": 0.6470612046632125,
+  "base": 3.8216811543589224,
+  "nsr_r20M": {
+   "gain": -0.4156026045652725,
+   "gain_from_hits": -0.42239805271160785,
+   "gain_from_misses": 0.006795448146335329
+  },
+  "nsr_r20M_noprior": {
+   "gain": -0.41783845444372136,
+   "gain_from_hits": -0.4246847476666717,
+   "gain_from_misses": 0.006846293222950342
+  },
+  "nsr_r20M_redund": {
+   "gain": -0.4185289517434392,
+   "gain_from_hits": -0.4404118325474995,
+   "gain_from_misses": 0.021882880804060294
+  },
+  "nsr_r20M_shift": {
+   "gain": -0.43087629188275406,
+   "gain_from_hits": -0.4441111458914903,
+   "gain_from_misses": 0.013234854008736252
+  },
+  "nsr_r20M_topicredund": {
+   "gain": -0.4192272393466985,
+   "gain_from_hits": -0.4397108525449627,
+   "gain_from_misses": 0.020483613198264278
+  }
+ },
+ "code_val__code": {
+  "hit_share": 0.7841645077720207,
+  "base": 4.104160769599672,
+  "nsr_r20M": {
+   "gain": -1.288651095421149,
+   "gain_from_hits": -1.2753358227080345,
+   "gain_from_misses": -0.013315272713114355
+  },
+  "nsr_r20M_noprior": {
+   "gain": -1.346643011894424,
+   "gain_from_hits": -1.3303892334271223,
+   "gain_from_misses": -0.016253778467301586
+  },
+  "nsr_r20M_redund": {
+   "gain": -1.3275083520842832,
+   "gain_from_hits": -1.4561714790777027,
+   "gain_from_misses": 0.12866312699341959
+  },
+  "nsr_r20M_shift": {
+   "gain": -1.3226273809240752,
+   "gain_from_hits": -1.3331541304237007,
+   "gain_from_misses": 0.010526749499625399
+  },
+  "nsr_r20M_topicredund": {
+   "gain": -1.3709652895086761,
+   "gain_from_hits": -1.4599236644756062,
+   "gain_from_misses": 0.08895837496692992
+  }
+ },
+ "fineweb_val__code": {
+  "hit_share": 0.32982512953367876,
+  "base": 3.334291689304504,
+  "nsr_r20M": {
+   "gain": 0.0016899009105328093,
+   "gain_from_hits": -0.0007761520953155654,
+   "gain_from_misses": 0.002466053005848375
+  },
+  "nsr_r20M_noprior": {
+   "gain": 0.005973793634187298,
+   "gain_from_hits": -0.0016772062489822982,
+   "gain_from_misses": 0.007650999883169596
+  },
+  "nsr_r20M_redund": {
+   "gain": 0.007744059111192472,
+   "gain_from_hits": -0.004095411500943951,
+   "gain_from_misses": 0.011839470612136423
+  },
+  "nsr_r20M_shift": {
+   "gain": 0.007780950290990457,
+   "gain_from_hits": -0.0009189212250571586,
+   "gain_from_misses": 0.008699871516047616
+  },
+  "nsr_r20M_topicredund": {
+   "gain": 0.0017457931904798323,
+   "gain_from_hits": -0.002639209188334122,
+   "gain_from_misses": 0.004385002378813955
+  }
+ },
+ "code_val__fineweb": {
+  "hit_share": 0.5004047927461139,
+  "base": 4.104160769599672,
+  "nsr_r20M": {
+   "gain": -0.11987193053715445,
+   "gain_from_hits": -0.034495127801199094,
+   "gain_from_misses": -0.08537680273595535
+  },
+  "nsr_r20M_noprior": {
+   "gain": -0.1249266698325967,
+   "gain_from_hits": -0.03544428039152392,
+   "gain_from_misses": -0.08948238944107278
+  },
+  "nsr_r20M_redund": {
+   "gain": -0.07419722568112581,
+   "gain_from_hits": -0.05117460902481042,
+   "gain_from_misses": -0.02302261665631539
+  },
+  "nsr_r20M_shift": {
+   "gain": -0.1319475771954778,
+   "gain_from_hits": -0.03743392843845015,
+   "gain_from_misses": -0.09451364875702765
+  },
+  "nsr_r20M_topicredund": {
+   "gain": -0.09163993722792434,
+   "gain_from_hits": -0.04908598251734314,
+   "gain_from_misses": -0.04255395471058119
+  }
+ }
+}
