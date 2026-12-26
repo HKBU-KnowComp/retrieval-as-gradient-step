@@ -1,0 +1,14 @@
+.venv/
+.venv-faissgpu/
+.hf_cache/
+data/
+runs/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.env.*
+analysis/results.csv
+analysis/figs/
+analysis/scaling.json
+analysis/evidence_scaling.json

@@ -1,0 +1,127 @@
+"""Is gradient memory needed inside MoRS, or would any local memory do? On Qwen3-1.7B with the 20M
+News-2026 store, compare fixed-share MoRS over base + 16 passages + GM 5L against the same pool with a
+tuned kNN-LM (final-state or FFN-input keys, cosine, k=1024) in place of, or next to, gradient memory.
+The kNN-LM interpolation weight inside MoRS is chosen on the news tuning half.
+
+Reads runs/qwen3_1.7B_base/knn_mors_news2026_lps.npz (written by
+`python -m npscale.knn_key_sweep ... --save_lps`) and writes paper/knn_mors_tables.tex.
+"""
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from review_tables import RUN, compute_news2026_overlaps, wnll  # noqa: E402
+
+from npscale.clusterbma import fixed_share_logprobs  # noqa: E402
+from npscale.mixvariants import group_prior  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EVALS = ("news2026_val", "fineweb_val", "code_val")
+LAMS = (0.02, 0.05, 0.1, 0.2, 0.35, 0.5, 0.75)
+SPACES = (("final_norm", "Final"), ("last_ffn_in", "Ffn"))
+GATE_QS = (0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 1.0)
+ALPHA = 0.01
+
+
+def sgn(x):
+    return "0.000" if abs(x) < 5e-4 else f"{x:+.3f}"
+
+
+def main():
+    perm = np.random.default_rng(0).permutation(512)
+    tune, test = np.sort(perm[:256]), np.sort(perm[256:])
+    ov = compute_news2026_overlaps()
+    clean = test[ov[test] == 0.0]
+    zg = np.load(os.path.join(RUN, "grad_memory_news2026_depth.npz"))
+    zd = np.load(os.path.join(RUN, "news2026_s20M_lps.npz"))
+    zk = np.load(os.path.join(RUN, "knn_mors_news2026_lps.npz"))
+
+    base = {e: zg[f"{e}__plain"][:, 63:] for e in EVALS}
+    docs = {e: list(zd[f"{e}__news2026_20M__docs"][:, :, 63:]) for e in EVALS}
+    gm = {e: zg[f"{e}__news2026_20M__all:soft0.3_c0.05"][:, 63:] for e in EVALS}
+    for e in EVALS:
+        gap = np.abs(zk[f"{e}__plain"] - base[e]).mean()
+        print(f"{e}: |kNN-run plain - GM-run plain| = {gap:.2e}")
+
+    def knn(e, sp, lam):
+        return zk[f"{e}__{sp}__cos__k1024__lam{lam}"]
+
+    def mors(e, extra, docs_on=True):
+        d = docs[e] if docs_on else []
+        n_x = len(extra)
+        if docs_on:
+            prior = group_prior(len(d), n_x, 1 / 3, 1 / 3, 1 / 3) if n_x else group_prior(len(d), 0, 0.5, 0.5, 0.0)
+        else:
+            prior = group_prior(0, n_x, 0.5, 0.0, 0.5)
+        return fixed_share_logprobs([base[e]] + d + extra, ALPHA, prior)
+
+    def tune_lam(sp, builder):
+        scores = {lam: float(wnll(builder("news2026_val", lam), tune).mean()) for lam in LAMS}
+        return min(scores, key=scores.get)
+
+    arms = []
+    arms.append(("Base", "base", {e: base[e] for e in EVALS}))
+    for sp, mk in SPACES:
+        lam = tune_lam(sp, lambda e, l, sp=sp: knn(e, sp, l))
+        arms.append((f"kNN-LM ({'final' if sp == 'final_norm' else 'FFN-in'}, $\\lambda{{=}}{lam}$)",
+                     f"Knn{mk}", {e: knn(e, sp, lam) for e in EVALS}))
+    for sp, mk in SPACES:
+        d_tune = zk[f"news2026_val__{sp}__cos__k1024__top1"][tune]
+
+        def gated(e, lam, q, sp=sp, d_tune=d_tune):
+            thr = np.quantile(d_tune, q) if q < 1 else np.inf
+            d = zk[f"{e}__{sp}__cos__k1024__top1"]
+            return np.where(d <= thr, knn(e, sp, lam), base[e])
+
+        q, lam = min(((q, lam) for q in GATE_QS for lam in LAMS),
+                     key=lambda ql: float(wnll(gated("news2026_val", ql[1], ql[0]), tune).mean()))
+        print(f"gated {sp}: quantile {q}, lambda {lam}")
+        arms.append((f"kNN-LM ({'final' if sp == 'final_norm' else 'FFN-in'}), gated",
+                     f"KnnGate{mk}", {e: gated(e, lam, q) for e in EVALS}))
+    arms.append(("GM 5L", "Gm", gm))
+    arms.append(("\\midrule \\method{} base + GM 5L", "MorsGm", {e: mors(e, [gm[e]], False) for e in EVALS}))
+    for sp, mk in SPACES:
+        lam = tune_lam(sp, lambda e, l, sp=sp: mors(e, [knn(e, sp, l)], False))
+        arms.append((f"\\method{{}} base + kNN-LM ({'final' if sp == 'final_norm' else 'FFN-in'})",
+                     f"MorsKnn{mk}", {e: mors(e, [knn(e, sp, lam)], False) for e in EVALS}))
+    arms.append(("\\midrule \\method{} base + passages", "MorsDocs", {e: mors(e, []) for e in EVALS}))
+    arms.append(("\\quad + GM 5L", "MorsDocsGm", {e: mors(e, [gm[e]]) for e in EVALS}))
+    for sp, mk in SPACES:
+        lam = tune_lam(sp, lambda e, l, sp=sp: mors(e, [knn(e, sp, l)]))
+        arms.append((f"\\quad + kNN-LM ({'final' if sp == 'final_norm' else 'FFN-in'})",
+                     f"MorsDocsKnn{mk}", {e: mors(e, [knn(e, sp, lam)]) for e in EVALS}))
+        arms.append((f"\\quad + GM 5L + kNN-LM ({'final' if sp == 'final_norm' else 'FFN-in'})",
+                     f"MorsDocsGmKnn{mk}", {e: mors(e, [gm[e], knn(e, sp, lam)]) for e in EVALS}))
+
+    b = {e: float(wnll(base[e], test).mean()) for e in EVALS}
+    b_cl = float(wnll(base["news2026_val"], clean).mean())
+    out = ["% generated by analysis/knn_mors_control.py"]
+    body = []
+    clean_by_mk = {}
+    for label, mk, lp in arms:
+        n_all = float(wnll(lp["news2026_val"], test).mean())
+        n_cl = float(wnll(lp["news2026_val"], clean).mean())
+        clean_by_mk[mk] = n_cl
+        fw = float(wnll(lp["fineweb_val"], test).mean()) - b["fineweb_val"]
+        cd = float(wnll(lp["code_val"], test).mean()) - b["code_val"]
+        if mk == "base":
+            body.append(f"Base & {n_all:.3f} & {n_cl:.3f} & {b['fineweb_val']:.3f} & {b['code_val']:.3f} \\\\")
+            continue
+        body.append(f"{label} & {n_all:.3f} & {n_cl:.3f} & ${sgn(fw)}$ & ${sgn(cd)}$ \\\\")
+        out.append(f"\\def\\Kc{mk}Clean{{{n_cl:.3f}}}")
+        out.append(f"\\def\\Kc{mk}Fw{{{sgn(fw)}}}")
+        out.append(f"\\def\\Kc{mk}Code{{{sgn(cd)}}}")
+        print(f"{mk:20s} all {n_all:.4f} clean {n_cl:.4f} (gain {b_cl - n_cl:.4f}) fw {fw:+.4f} code {cd:+.4f}")
+    docs_cl = clean_by_mk["MorsDocs"]
+    for mk in ("MorsDocsGm", "MorsDocsKnnFinal", "MorsDocsKnnFfn"):
+        out.append(f"\\def\\Kc{mk}Add{{{docs_cl - clean_by_mk[mk]:.3f}}}")
+    out.append("\\def\\TabKnnMorsBody{%\n" + "\n".join(body) + "\n}")
+    path = os.path.join(ROOT, "paper", "knn_mors_tables.tex")
+    open(path, "w").write("\n".join(out) + "\n")
+    print("wrote", path)
+
+
+if __name__ == "__main__":
+    main()

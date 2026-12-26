@@ -1,0 +1,30 @@
+{
+  "note": "Release manifests. The accompanying paper was submitted to ACL ARR.",
+  "github": {
+    "repo": "HKBU-KnowComp/retrieval-as-gradient-step",
+    "files": 468,
+    "bytes": 54201547
+  },
+  "hf_dataset": {
+    "repo": "HKBU-KnowComp/retrieval-as-gradient-step-data",
+    "files": 89,
+    "bytes": 32499072905
+  },
+  "hf_ckpts": {
+    "repo": "HKBU-KnowComp/retrieval-as-gradient-step-ckpts",
+    "files": 2395,
+    "bytes": 79649458275,
+    "gpt2_large_sibling": {
+      "files": 11,
+      "bytes": 172155348
+    }
+  },
+  "private_dataset": {
+    "files": 57,
+    "bytes": 285822870
+  },
+  "private_ckpts": {
+    "files": 2395,
+    "bytes": 215507953
+  }
+}

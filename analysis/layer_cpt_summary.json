@@ -1,0 +1,273 @@
+{
+ "full_cpt": {
+  "wikipedia_val": -0.05049998313188553,
+  "fineweb_val": 0.033558038994669914,
+  "code_val": 0.027803819626569748
+ },
+ "rows": [
+  {
+   "run": "lcpt_wiki20M_L2_down_lr3e-5",
+   "layer": 2,
+   "matrix": "down",
+   "lr": 3e-05,
+   "n_train": 12582912,
+   "d_wikipedia_val": -0.018687760457396507,
+   "d_fineweb_val": 0.0038557499647140503,
+   "d_code_val": 0.00474200863391161,
+   "frac_of_cpt": 0.3700547861291683
+  },
+  {
+   "run": "lcpt_wiki20M_L9_down_lr3e-5",
+   "layer": 9,
+   "matrix": "down",
+   "lr": 3e-05,
+   "n_train": 12582912,
+   "d_wikipedia_val": -0.015548544004559517,
+   "d_fineweb_val": 0.00048528052866458893,
+   "d_code_val": 0.0001638690009713173,
+   "frac_of_cpt": 0.307892063329071
+  },
+  {
+   "run": "lcpt_wiki20M_L16_down_lr3e-5",
+   "layer": 16,
+   "matrix": "down",
+   "lr": 3e-05,
+   "n_train": 12582912,
+   "d_wikipedia_val": -0.011072924360632896,
+   "d_fineweb_val": 0.0003326684236526489,
+   "d_code_val": 0.00016036536544561386,
+   "frac_of_cpt": 0.21926590216307393
+  },
+  {
+   "run": "lcpt_wiki20M_L23_down_lr3e-5",
+   "layer": 23,
+   "matrix": "down",
+   "lr": 3e-05,
+   "n_train": 12582912,
+   "d_wikipedia_val": -0.0037018563598394394,
+   "d_fineweb_val": 0.00051160529255867,
+   "d_code_val": 0.0001333821564912796,
+   "frac_of_cpt": 0.07330411081864499
+  },
+  {
+   "run": "lcpt_wiki20M_L27_down_lr3e-5",
+   "layer": 27,
+   "matrix": "down",
+   "lr": 3e-05,
+   "n_train": 12582912,
+   "d_wikipedia_val": -0.005311479791998863,
+   "d_fineweb_val": 0.0033249352127313614,
+   "d_code_val": 0.006378531455993652,
+   "frac_of_cpt": 0.1051778527950678
+  },
+  {
+   "run": "lcpt_wiki20M_alldown_lr3e-5",
+   "layer": "all",
+   "matrix": "down",
+   "lr": 3e-05,
+   "n_train": 352321536,
+   "d_wikipedia_val": -0.04343516565859318,
+   "d_fineweb_val": 0.008656268939375877,
+   "d_code_val": 0.006403116509318352,
+   "frac_of_cpt": 0.8601025775624142
+  },
+  {
+   "run": "lcpt_wiki20M_L2_down_lr3e-4",
+   "layer": 2,
+   "matrix": "down",
+   "lr": 0.0003,
+   "n_train": 12582912,
+   "d_wikipedia_val": -0.03038172237575054,
+   "d_fineweb_val": 0.007479676976799965,
+   "d_code_val": 0.0037093013525009155,
+   "frac_of_cpt": 0.601618465820192
+  },
+  {
+   "run": "lcpt_wiki20M_L9_down_lr3e-4",
+   "layer": 9,
+   "matrix": "down",
+   "lr": 0.0003,
+   "n_train": 12582912,
+   "d_wikipedia_val": -0.028481490910053253,
+   "d_fineweb_val": 0.008162645623087883,
+   "d_code_val": 0.0008528251200914383,
+   "frac_of_cpt": 0.5639901073960979
+  },
+  {
+   "run": "lcpt_wiki20M_L16_down_lr3e-4",
+   "layer": 16,
+   "matrix": "down",
+   "lr": 0.0003,
+   "n_train": 12582912,
+   "d_wikipedia_val": -0.026332776993513107,
+   "d_fineweb_val": 0.004286374896764755,
+   "d_code_val": 0.001423979178071022,
+   "frac_of_cpt": 0.5214413027573206
+  },
+  {
+   "run": "lcpt_wiki20M_L23_down_lr3e-4",
+   "layer": 23,
+   "matrix": "down",
+   "lr": 0.0003,
+   "n_train": 12582912,
+   "d_wikipedia_val": -0.014254268258810043,
+   "d_fineweb_val": 0.0027750208973884583,
+   "d_code_val": 0.0011121975257992744,
+   "frac_of_cpt": 0.2822628320802338
+  },
+  {
+   "run": "lcpt_wiki20M_L27_down_lr3e-4",
+   "layer": 27,
+   "matrix": "down",
+   "lr": 0.0003,
+   "n_train": 12582912,
+   "d_wikipedia_val": -0.01236443966627121,
+   "d_fineweb_val": 0.004315594211220741,
+   "d_code_val": 0.008951762691140175,
+   "frac_of_cpt": 0.24484047121323377
+  },
+  {
+   "run": "lcpt_wiki20M_alldown_lr3e-4",
+   "layer": "all",
+   "matrix": "down",
+   "lr": 0.0003,
+   "n_train": 352321536,
+   "d_wikipedia_val": -0.040172846987843513,
+   "d_fineweb_val": 0.05656160041689873,
+   "d_code_val": 0.026913543231785297,
+   "frac_of_cpt": 0.7955021862666426
+  },
+  {
+   "run": "lcpt_wiki20M_L2_o_lr3e-5",
+   "layer": 2,
+   "matrix": "o",
+   "lr": 3e-05,
+   "n_train": 4194304,
+   "d_wikipedia_val": -0.010271098464727402,
+   "d_fineweb_val": 0.00040416792035102844,
+   "d_code_val": 0.0003756992518901825,
+   "frac_of_cpt": 0.20338815634657634
+  },
+  {
+   "run": "lcpt_wiki20M_L9_o_lr3e-5",
+   "layer": 9,
+   "matrix": "o",
+   "lr": 3e-05,
+   "n_train": 4194304,
+   "d_wikipedia_val": -0.012169241905212402,
+   "d_fineweb_val": -7.15106725692749e-05,
+   "d_code_val": -1.3967044651508331e-05,
+   "frac_of_cpt": 0.2409751677229528
+  },
+  {
+   "run": "lcpt_wiki20M_L16_o_lr3e-5",
+   "layer": 16,
+   "matrix": "o",
+   "lr": 3e-05,
+   "n_train": 4194304,
+   "d_wikipedia_val": -0.005654426291584969,
+   "d_fineweb_val": 0.0004603024572134018,
+   "d_code_val": 0.0003288285806775093,
+   "frac_of_cpt": 0.1119688748572033
+  },
+  {
+   "run": "lcpt_wiki20M_L23_o_lr3e-5",
+   "layer": 23,
+   "matrix": "o",
+   "lr": 3e-05,
+   "n_train": 4194304,
+   "d_wikipedia_val": -0.0026293229311704636,
+   "d_fineweb_val": 0.00030682608485221863,
+   "d_code_val": 0.00011972896754741669,
+   "frac_of_cpt": 0.052065818008369145
+  },
+  {
+   "run": "lcpt_wiki20M_L27_o_lr3e-5",
+   "layer": 27,
+   "matrix": "o",
+   "lr": 3e-05,
+   "n_train": 4194304,
+   "d_wikipedia_val": -0.0019988398998975754,
+   "d_fineweb_val": 0.0005330853164196014,
+   "d_code_val": 0.00025438424199819565,
+   "frac_of_cpt": 0.03958100133771162
+  },
+  {
+   "run": "lcpt_wiki20M_allo_lr3e-5",
+   "layer": "all",
+   "matrix": "o",
+   "lr": 3e-05,
+   "n_train": 117440512,
+   "d_wikipedia_val": -0.039227308705449104,
+   "d_fineweb_val": 0.0035871751606464386,
+   "d_code_val": 0.0016964515671133995,
+   "frac_of_cpt": 0.7767786496681245
+  },
+  {
+   "run": "lcpt_wiki20M_L2_o_lr3e-4",
+   "layer": 2,
+   "matrix": "o",
+   "lr": 0.0003,
+   "n_train": 4194304,
+   "d_wikipedia_val": -0.024644548073410988,
+   "d_fineweb_val": 0.007133962586522102,
+   "d_code_val": 0.0034614140167832375,
+   "frac_of_cpt": 0.48801101594528057
+  },
+  {
+   "run": "lcpt_wiki20M_L9_o_lr3e-4",
+   "layer": 9,
+   "matrix": "o",
+   "lr": 0.0003,
+   "n_train": 4194304,
+   "d_wikipedia_val": -0.02575109712779522,
+   "d_fineweb_val": 0.003377651795744896,
+   "d_code_val": 0.0007387800142168999,
+   "frac_of_cpt": 0.5099228857273828
+  },
+  {
+   "run": "lcpt_wiki20M_L16_o_lr3e-4",
+   "layer": 16,
+   "matrix": "o",
+   "lr": 0.0003,
+   "n_train": 4194304,
+   "d_wikipedia_val": -0.01657508872449398,
+   "d_fineweb_val": 0.005418717861175537,
+   "d_code_val": 0.003742392174899578,
+   "frac_of_cpt": 0.3282196883354704
+  },
+  {
+   "run": "lcpt_wiki20M_L23_o_lr3e-4",
+   "layer": 23,
+   "matrix": "o",
+   "lr": 0.0003,
+   "n_train": 4194304,
+   "d_wikipedia_val": -0.00885959155857563,
+   "d_fineweb_val": 0.0016440153121948242,
+   "d_code_val": 0.00154877919703722,
+   "frac_of_cpt": 0.17543751520545978
+  },
+  {
+   "run": "lcpt_wiki20M_L27_o_lr3e-4",
+   "layer": 27,
+   "matrix": "o",
+   "lr": 0.0003,
+   "n_train": 4194304,
+   "d_wikipedia_val": -0.007593585178256035,
+   "d_fineweb_val": 0.0019401311874389648,
+   "d_code_val": 0.0030731121078133583,
+   "frac_of_cpt": 0.15036807355805767
+  },
+  {
+   "run": "lcpt_wiki20M_allo_lr3e-4",
+   "layer": "all",
+   "matrix": "o",
+   "lr": 0.0003,
+   "n_train": 117440512,
+   "d_wikipedia_val": -0.0458234716206789,
+   "d_fineweb_val": 0.0416763536632061,
+   "d_code_val": 0.020578562282025814,
+   "frac_of_cpt": 0.9073957807274218
+  }
+ ]
+}

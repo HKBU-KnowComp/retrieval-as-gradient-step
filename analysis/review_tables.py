@@ -1,0 +1,809 @@
+"""Generate LaTeX macro tables for the ACL review revision experiments.
+
+Produces `paper/review_tables.tex` with absolute scores (test NLL in nats, lower is better)
+and no asterisk clutter:
+  - \\TabStrongBaselinesBody: Qwen3-1.7B Wikipedia 20M (kNN key sweep, GRACE, GM+deferral, LoRA, CPT)
+  - \\TabKnnSweepBody: Full kNN-LM key-space / metric / k sweep on Wikipedia 20M
+  - \\TabNewsPostCutoffBody: Strictly post-cutoff 2026 News (all test & zero-13-gram-overlap test)
+  - \\TabNewsScaleRankBody: Post-cutoff 2026 News datastore-size scaling & PCA value compression
+  - \\TabMechSensBody: Mechanism check (top-1 cosine, radius deferral) & hyperparameter sensitivity
+  - \\TabGpt2ReplicationBody: GPT-2 Large replication on News-2026
+  - \\TabSpectralRankBody: Spectral effective rank across four regimes
+  - \\TabEqualFlopAllBody: Equal-FLOP 9-slice safety across Qwen3-1.7B domains
+"""
+import json
+import os
+import sys
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from npscale.realtext import RT, load_corpus, eval_windows
+from npscale.rt_evidence import paired_ci
+from npscale.clusterbma import fixed_share_logprobs
+from npscale.mixvariants import group_prior
+
+RUN = os.path.join(ROOT, "runs", "qwen3_1.7B_base")
+
+
+def fmt_nll(val, bold=False):
+    if val is None or (isinstance(val, float) and val != val):
+        return "--"
+    s = f"{val:.3f}"
+    return f"\\textbf{{{s}}}" if bold else s
+
+
+def wnll(lp, rows):
+    lp = lp[rows].astype(np.float64)
+    m = ~np.isnan(lp)
+    return np.where(m, -lp, 0.0).sum(1) / m.sum(1)
+
+
+def compute_news2026_overlaps():
+    cache = "/tmp/news2026_overlaps_seed0.npy"
+    if os.path.exists(cache):
+        return np.load(cache)
+    os.environ["NPSCALE_TOKENIZER"] = "qwen3"
+    val_c = load_corpus(os.path.join(RT, "news2026_val.npz"))
+    wins = eval_windows(val_c, 512, 0)[0][:, :257]
+    B = np.uint64(1315423911)
+
+    def hash13(arr):
+        h = np.zeros(len(arr) - 12, dtype=np.uint64)
+        a = arr.astype(np.uint64)
+        for k in range(13):
+            h = h * B + a[k:len(arr) - 12 + k]
+        return h
+
+    q_hashes = [hash13(wins[i, 64:257]) for i in range(len(wins))]
+    all_q = np.unique(np.concatenate(q_hashes))
+    st_c = load_corpus(os.path.join(RT, "news2026_20M.npz"))
+    matched = set(np.intersect1d(all_q, hash13(st_c.tokens)).tolist())
+    overlaps = np.array([sum(1 for x in qh.tolist() if x in matched) / len(qh) for qh in q_hashes])
+    np.save(cache, overlaps)
+    return overlaps
+
+
+def load_json_if(name):
+    p = os.path.join(RUN, name)
+    return json.load(open(p)) if os.path.exists(p) else None
+
+
+def find_gpt2_run():
+    for cand in (
+        os.path.join(ROOT, "runs", "gpt2_large"),
+        os.environ.get("NPSCALE_GPT2_RUNS", ""),
+    ):
+        if cand and os.path.exists(os.path.join(cand, "news2026_replication.json")):
+            return cand
+    return None
+
+
+def load_frontiers():
+    perm = np.random.default_rng(0).permutation(512)
+    tune, test = np.sort(perm[:256]), np.sort(perm[256:])
+    ov = compute_news2026_overlaps()
+    clean_test = test[ov[test] == 0.0]
+    z_gm = np.load(os.path.join(RUN, "grad_memory_news2026_depth.npz"))
+    z_k = np.load(os.path.join(RUN, "knn_mors_news2026_lps.npz"))
+    evs = ("news2026_val", "fineweb_val", "code_val")
+    base = {e: z_gm[f"{e}__plain"][:, 63:] for e in evs}
+
+    def point(lp):
+        gain = float((wnll(base["news2026_val"], clean_test) - wnll(lp["news2026_val"], clean_test)).mean())
+        forget = max(float((wnll(lp[e], test) - wnll(base[e], test)).mean()) for e in evs[1:])
+        return forget, gain
+
+    cs = ("0.02", "0.05", "0.1", "0.15", "0.2", "0.3")
+    curves = {}
+    for name, key in (("glob9", "9o:dense"), ("glob5", "all:dense"), ("loc9", "9o:soft0.3"), ("loc5", "all:soft0.3")):
+        curves[name] = [point({e: z_gm[f"{e}__news2026_20M__{key}_c{c}"][:, 63:] for e in evs}) for c in cs]
+    lams = ("0.02", "0.05", "0.1", "0.2", "0.35", "0.5")
+    knn = lambda e, lam: z_k[f"{e}__last_ffn_in__cos__k1024__lam{lam}"]
+    curves["knn"] = [point({e: knn(e, lam) for e in evs}) for lam in lams]
+
+    d_tune = z_k["news2026_val__last_ffn_in__cos__k1024__top1"][tune]
+
+    def gated(e, lam, q):
+        thr = np.quantile(d_tune, q) if q < 1 else np.inf
+        return np.where(z_k[f"{e}__last_ffn_in__cos__k1024__top1"] <= thr, knn(e, lam), base[e])
+
+    q, lam = min(((q, l) for q in (0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 1.0) for l in lams),
+                 key=lambda ql: float(wnll(gated("news2026_val", ql[1], ql[0]), tune).mean()))
+    knn_gated = point({e: gated(e, lam, q) for e in evs})
+    return curves, knn_gated
+
+
+def main():
+    perm = np.random.default_rng(0).permutation(512)
+    tune, test = np.sort(perm[:256]), np.sort(perm[256:])
+    ov = compute_news2026_overlaps()
+    clean_test = test[ov[test] == 0.0]
+
+    out = ["% generated by analysis/review_tables.py"]
+
+    # 1. Strong baselines on Wikipedia 20M (Qwen3-1.7B)
+    ks_w = load_json_if("knn_key_sweep_wiki20M.json")
+    gm_w = load_json_if("grad_memory_review_ablations_wiki20M.json")
+    lora16_1e4 = load_json_if("cpt_lora_r16_lr1e-4_wiki20M.json")
+    lora16_3e4 = load_json_if("cpt_lora_r16_lr3e-4_wiki20M.json")
+    lora64_1e4 = load_json_if("cpt_lora_r64_lr1e-4_wiki20M.json")
+    lora16_rep = load_json_if("cpt_lora_r16_replay50_wiki20M.json")
+    full_1e5 = load_json_if("cpt_full_lr1e-5_wiki20M.json")
+    full_3e6 = load_json_if("cpt_full_lr3e-6_wiki20M.json")
+    full_rep = load_json_if("cpt_full_lr3e-5_replay50_wiki20M.json")
+
+    base_w = (gm_w or ks_w)["plain_test"]
+    bw_w, bw_f, bw_c = base_w["wikipedia_val"], base_w["fineweb_val"], base_w["code_val"]
+
+    def wrow(label, rec):
+        return (
+            f"\\quad {label} & {fmt_nll(bw_w + rec['wikipedia_val']['diff'])} & "
+            f"{fmt_nll(bw_f + rec['fineweb_val']['diff'])} & {fmt_nll(bw_c + rec['code_val']['diff'])}\\\\"
+        )
+
+    rows = [
+        f"Base Qwen3-1.7B & {fmt_nll(bw_w)} & {fmt_nll(bw_f)} & {fmt_nll(bw_c)}\\\\",
+        r"\midrule",
+        r"\multicolumn{4}{@{}l}{\emph{Tuned output-layer kNN-LM (exact search)}}\\",
+    ]
+    if ks_w:
+        for label, key in [
+            (r"Final hidden state (cos, $k{=}32$)", "final_norm__cos__k32"),
+            (r"Last FFN input (cos, $k{=}1024$)", "last_ffn_in__cos__k1024"),
+            (r"Layer-9 \textit{o\_proj} keys (cos, $k{=}1024$)", "L9_o_in__cos__k1024"),
+        ]:
+            rows.append(wrow(label, ks_w["sweeps"][key]))
+
+    rows.append(r"\multicolumn{4}{@{}l}{\emph{Intermediate-layer retrieval \& editing (L9)}}\\")
+    if gm_w:
+        rows.append(wrow("GM (cosine, no gate)", gm_w["gm_deferral"]["-1.0"]))
+        rows.append(wrow(r"GM ($\tau{=}0.7$)", gm_w["gm_deferral"]["0.7"]))
+        rows.append(wrow(r"GRACE ($M{=}256$, no gate)", gm_w["grace_codebook"]["M256"]["by_tau"]["-1.0"]))
+        rows.append(wrow(r"GRACE ($M{=}256$, $\tau{=}0.5$)", gm_w["grace_codebook"]["M256"]["by_tau"]["0.5"]))
+        rows.append(wrow(r"GRACE ($M{=}1024$, $\tau{=}0.6$)", gm_w["grace_codebook"]["M1024"]["by_tau"]["0.6"]))
+
+    rows.append(r"\multicolumn{4}{@{}l}{\emph{Continued pretraining (1 ep., 20M Wiki)}}\\")
+    for label, obj in [
+        (r"LoRA CPT ($r{=}16$, lr $10^{-4}$)", lora16_1e4),
+        (r"LoRA CPT ($r{=}16$, lr $3{\times}10^{-4}$)", lora16_3e4),
+        (r"LoRA CPT ($r{=}64$, lr $10^{-4}$)", lora64_1e4),
+        (r"LoRA CPT ($r{=}16$, +50\% FW replay)", lora16_rep),
+        (r"Full CPT (lr $3{\times}10^{-6}$)", full_3e6),
+        (r"Full CPT (lr $10^{-5}$)", full_1e5),
+        (r"Full CPT (lr $3{\times}10^{-5}$, +50\% FW replay)", full_rep),
+    ]:
+        if obj:
+            rows.append(wrow(label, obj["final"]))
+    g_sum = json.load(open(os.path.join(ROOT, "analysis", "grad_memory_summary.json")))
+    full_ref = g_sum["references"]["full CPT (all weights)"]
+    mors_ref = g_sum["multi o3"]["MoRS(plain, docs, memory)"]
+    rows.append(wrow(r"Full CPT (lr $3{\times}10^{-5}$, \cref{tab:gradmem})", full_ref))
+    rows.append(wrow(r"\method{} (base + 16 passages + GM, \cref{tab:gradmem})", mors_ref))
+    out.append("\\def\\TabStrongBaselinesBody{%\n" + "\n".join(rows) + "\n}")
+
+    # 2. Full kNN-LM key sweep table (appendix)
+    if ks_w:
+        krows = [
+            f"Base Qwen3-1.7B & -- & -- & {fmt_nll(bw_w)} & {fmt_nll(bw_f)} & {fmt_nll(bw_c)}\\\\",
+            r"\midrule",
+        ]
+        space_names = {
+            "final_norm": "Final RMSNorm",
+            "last_pre_norm": "Last block (pre-norm)",
+            "last_ffn_in": "Last FFN input",
+            "L9_o_in": r"Layer-9 \textit{o\_proj}",
+        }
+        for sp in ("final_norm", "last_pre_norm", "last_ffn_in", "L9_o_in"):
+            for met in ("l2", "cos"):
+                for k in (32, 128, 1024):
+                    key = f"{sp}__{met}__k{k}"
+                    if key in ks_w["sweeps"]:
+                        r = ks_w["sweeps"][key]
+                        met_str = "L2" if met == "l2" else "cos"
+                        krows.append(
+                            f"{space_names[sp]} & {met_str} & {k} & "
+                            f"{fmt_nll(bw_w + r['wikipedia_val']['diff'])} & "
+                            f"{fmt_nll(bw_f + r['fineweb_val']['diff'])} & "
+                            f"{fmt_nll(bw_c + r['code_val']['diff'])}\\\\"
+                        )
+        out.append("\\def\\TabKnnSweepBody{%\n" + "\n".join(krows) + "\n}")
+
+    # 3. Post-cutoff News-2026-09 main table (Qwen3-1.7B)
+    z_gm = np.load(os.path.join(RUN, "grad_memory_news2026_depth.npz"))
+    z_nb = np.load(os.path.join(RUN, "news2026_s20M_lps.npz"))
+    ks_n = load_json_if("knn_key_sweep_news2026.json")
+    gm_n = load_json_if("grad_memory_review_ablations_news2026.json")
+    z_lora_n = np.load(os.path.join(RUN, "cpt_lora_r16_lr1e-4_news2026_lps.npz"))
+    z_full_n = np.load(os.path.join(RUN, "cpt_full_lr3e-5_news2026_lps.npz"))
+
+    pn_gm = z_gm["news2026_val__plain"][:, 63:]
+    pf_gm = z_gm["fineweb_val__plain"][:, 63:]
+    pc_gm = z_gm["code_val__plain"][:, 63:]
+
+    bn_all = float(wnll(pn_gm, test).mean())
+    bn_cl = float(wnll(pn_gm, clean_test).mean())
+    bn_fw = float(wnll(pf_gm, test).mean())
+    bn_cd = float(wnll(pc_gm, test).mean())
+
+    def news_vals(arr_n, arr_f, arr_c):
+        return (
+            float(wnll(arr_n, test).mean()),
+            float(wnll(arr_n, clean_test).mean()),
+            float(wnll(arr_f, test).mean()),
+            float(wnll(arr_c, test).mean()),
+        )
+
+    def mors_vals(extra_lps, use_docs=False, use_knn=False):
+        out_lps = {}
+        for ev in ("news2026_val", "fineweb_val", "code_val"):
+            base = z_gm[f"{ev}__plain"][:, 63:]
+            docs = list(z_nb[f"{ev}__news2026_20M__docs"][:, :, 63:]) if use_docs else []
+            knns = list(z_nb[f"{ev}__news2026_20M__knn"][:, :, 63:]) if use_knn else []
+            ex = [e_fn(ev) for e_fn in extra_lps]
+            nd = len(docs)
+            nk = len(knns) + len(ex)
+            if nd > 0 and nk > 0:
+                pr = group_prior(nd, nk, 1 / 3, 1 / 3, 1 / 3)
+            elif nd > 0:
+                pr = group_prior(nd, 0, 0.5, 0.5, 0.0)
+            else:
+                pr = group_prior(0, nk, 0.5, 0.0, 0.5)
+            out_lps[ev] = fixed_share_logprobs([base] + docs + knns + ex, 0.01, pr)
+        return news_vals(out_lps["news2026_val"], out_lps["fineweb_val"], out_lps["code_val"])
+
+    # Collect structured entries for focused Main Table 2 (Base / Parametric / Cited Baselines / Ours)
+    # and move internal ablation/diagnostic variants to \TabNewsAblationsBody (Appendix).
+    v_knn_best = None
+    if ks_n:
+        r = ks_n["sweeps"]["last_ffn_in__cos__k1024"]
+        knn_cl = None
+        kw = load_json_if("knn_ffn_news2026_windows.json")
+        if kw:
+            rw = kw["sweeps"]["last_ffn_in__cos__k1024"]["news2026_val"]
+            knn_cl = float(np.asarray(rw["window_nll"])[clean_test].mean())
+        v_knn_best = (
+            bn_all + r["news2026_val"]["diff"], knn_cl,
+            bn_fw + r["fineweb_val"]["diff"], bn_cd + r["code_val"]["diff"],
+        )
+    v_knn_fixed = news_vals(
+        z_nb["news2026_val__news2026_20M__knn"][0, :, 63:],
+        z_nb["fineweb_val__news2026_20M__knn"][0, :, 63:],
+        z_nb["code_val__news2026_20M__knn"][0, :, 63:],
+    )
+    v_glob_l9 = news_vals(
+        z_gm["news2026_val__news2026_20M__9o:dense_c0.1"][:, 63:],
+        z_gm["fineweb_val__news2026_20M__9o:dense_c0.1"][:, 63:],
+        z_gm["code_val__news2026_20M__9o:dense_c0.1"][:, 63:],
+    )
+    v_glob_5l = news_vals(
+        z_gm["news2026_val__news2026_20M__all:dense_c0.05"][:, 63:],
+        z_gm["fineweb_val__news2026_20M__all:dense_c0.05"][:, 63:],
+        z_gm["code_val__news2026_20M__all:dense_c0.05"][:, 63:],
+    )
+
+    eq_path = os.path.join(RUN, "mors_equal_flop_baselines.json")
+    eq_vals_map = {}
+    if os.path.exists(eq_path):
+        eq = json.load(open(eq_path))["slices"]
+        news_sl = eq["news2026_val__news2026_20M"]
+        fw_sl = eq["fineweb_val__news2026_20M"]
+        cd_sl = eq["code_val__news2026_20M"]
+        for m in ("replug", "concat4", "concat8", "bma"):
+            if m in news_sl:
+                eq_vals_map[m] = (
+                    bn_all + news_sl[m]["diff"],
+                    bn_cl + news_sl[m + "_clean"]["diff"] if m + "_clean" in news_sl else None,
+                    bn_fw + fw_sl[m]["diff"],
+                    bn_cd + cd_sl[m]["diff"],
+                )
+
+    ttt_path = os.path.join(RUN, "tttnn_news2026.json")
+    ttt_vals_map = {}
+    if os.path.exists(ttt_path):
+        modes = json.load(open(ttt_path))["modes"]
+        for mode in ("layer9", "full"):
+            if mode in modes:
+                block = modes[mode]["steps1"]
+                ttt_vals_map[mode] = (
+                    bn_all + block["news2026_val"]["diff"]["diff"],
+                    bn_cl + block["news2026_val"]["clean"]["diff"] if "clean" in block["news2026_val"] else None,
+                    bn_fw + block["fineweb_val"]["diff"]["diff"],
+                    bn_cd + block["code_val"]["diff"]["diff"],
+                )
+
+    grace_vals_map = {}
+    gm_def07 = None
+    if gm_n:
+        for tau in ("0.5", "0.7"):
+            rec = gm_n["grace_codebook"]["M256"]["by_tau"][tau]
+            grace_vals_map[tau] = (
+                bn_all + rec["news2026_val"]["diff"],
+                bn_cl + rec["news2026_val_clean"]["diff"],
+                bn_fw + rec["fineweb_val"]["diff"],
+                bn_cd + rec["code_val"]["diff"],
+            )
+        rec = gm_n["gm_deferral"]["0.7"]
+        gm_def07 = (
+            bn_all + rec["news2026_val"]["diff"],
+            bn_cl + rec["news2026_val_clean"]["diff"],
+            bn_fw + rec["fineweb_val"]["diff"],
+            bn_cd + rec["code_val"]["diff"],
+        )
+
+    v_gm_l9 = news_vals(
+        z_gm["news2026_val__news2026_20M__9o:soft0.3_c0.15"][:, 63:],
+        z_gm["fineweb_val__news2026_20M__9o:soft0.3_c0.15"][:, 63:],
+        z_gm["code_val__news2026_20M__9o:soft0.3_c0.15"][:, 63:],
+    )
+    v_gm_l16 = news_vals(
+        z_gm["news2026_val__news2026_20M__16o:soft0.3_c0.3"][:, 63:],
+        z_gm["fineweb_val__news2026_20M__16o:soft0.3_c0.3"][:, 63:],
+        z_gm["code_val__news2026_20M__16o:soft0.3_c0.3"][:, 63:],
+    )
+    v_gm_5l = news_vals(
+        z_gm["news2026_val__news2026_20M__all:soft0.3_c0.05"][:, 63:],
+        z_gm["fineweb_val__news2026_20M__all:soft0.3_c0.05"][:, 63:],
+        z_gm["code_val__news2026_20M__all:soft0.3_c0.05"][:, 63:],
+    )
+    v_mors_docs = mors_vals([], use_docs=True)
+    v_mors_l9 = mors_vals([lambda e: z_gm[f"{e}__news2026_20M__9o:soft0.3_c0.15"][:, 63:]])
+    v_mors_5l = mors_vals([lambda e: z_gm[f"{e}__news2026_20M__all:soft0.3_c0.05"][:, 63:]])
+    z_sh = np.load(os.path.join(RUN, "cheap_pilot", "shared_lps.npz"))
+    z_sh1 = np.load(os.path.join(RUN, "cheap_pilot", "shared_sign1_lps.npz"))
+    v_mors_gated = mors_vals([lambda e: z_sh[f"{e}__all5_tau0.7"][:, 63:]], use_docs=True)
+    v_mors_gated1 = mors_vals([lambda e: z_sh1[f"{e}__all5_tau0.7"][:, 63:]], use_docs=True)
+    out.append(f"\\def\\MorsGatedClean{{{v_mors_gated1[1]:.3f}}}")
+    v_mors_full = mors_vals([lambda e: z_gm[f"{e}__news2026_20M__all:soft0.3_c0.05"][:, 63:]], use_docs=True)
+    v_lora = news_vals(
+        z_lora_n["news2026_val__final"][:, 63:],
+        z_lora_n["fineweb_val__final"][:, 63:],
+        z_lora_n["code_val__final"][:, 63:],
+    )
+    v_full_cpt = news_vals(
+        z_full_n["news2026_val__final"][:, 63:],
+        z_full_n["fineweb_val__final"][:, 63:],
+        z_full_n["code_val__final"][:, 63:],
+    )
+
+    fr, _ = load_frontiers()
+    best = lambda key: max(fr[key], key=lambda xy: xy[1])
+    out.append(f"\\def\\FrontGlobMax{{{max(best('glob9')[1], best('glob5')[1]):.3f}}}")
+    out.append(f"\\def\\FrontLocNineGain{{{fr['loc9'][1][1]:.3f}}}")
+    out.append(f"\\def\\FrontLocNineForget{{{fr['loc9'][1][0]:.3f}}}")
+    out.append(f"\\def\\FrontLocFiveGain{{{fr['loc5'][0][1]:.3f}}}")
+    out.append(f"\\def\\FrontLocFiveForget{{{fr['loc5'][0][0]:.3f}}}")
+    out.append(f"\\def\\FrontKnnGain{{{fr['knn'][0][1]:.3f}}}")
+    out.append(f"\\def\\FrontKnnForget{{{fr['knn'][0][0]:.3f}}}")
+    g00 = gm_n["gm_deferral"]["-1.0"]
+    out.append(f"\\def\\FrontLocNineBigForget{{{max(g00['fineweb_val']['diff'], g00['code_val']['diff']):.3f}}}")
+    g07 = gm_n["gm_deferral"]["0.7"]
+    out.append(f"\\def\\GateNineForget{{{max(g07['fineweb_val']['diff'], g07['code_val']['diff']):.3f}}}")
+
+    win = {}
+    for ev, rows in (("news2026_val", clean_test), ("fineweb_val", test)):
+        base_lp = z_gm[f"{ev}__plain"][:, 63:]
+        docs = list(z_nb[f"{ev}__news2026_20M__docs"][:, :, 63:])
+        gm5 = z_gm[f"{ev}__news2026_20M__all:soft0.3_c0.05"][:, 63:]
+        mors_lp = fixed_share_logprobs([base_lp] + docs + [gm5], 0.01, group_prior(len(docs), 1, 1 / 3, 1 / 3, 1 / 3))
+        win[ev] = (wnll(base_lp, rows), wnll(mors_lp, rows), wnll(z_full_n[f"{ev}__final"][:, 63:], rows))
+    wb, wm, wc = win["news2026_val"]
+    fb, fm, fc = win["fineweb_val"]
+    pct = lambda x: f"{100 * float(np.mean(x)):.1f}"
+    out.append(f"\\def\\WinMorsBaseNews{{{int((wm < wb).sum())}}}")
+    out.append(f"\\def\\WinNewsN{{{len(wb)}}}")
+    out.append(f"\\def\\WinMorsCptNews{{{pct(wm < wc)}}}")
+    out.append(f"\\def\\WinCptFwHurt{{{pct(fc > fb + 0.01)}}}")
+    out.append(f"\\def\\WinMorsFwHurt{{{pct(fm > fb + 0.01)}}}")
+    z_lora_rep_p = os.path.join(RUN, "cpt_lora_r16_replay50_news2026_lps.npz")
+    v_lora_rep = None
+    if os.path.exists(z_lora_rep_p):
+        z_lr = np.load(z_lora_rep_p)
+        v_lora_rep = news_vals(z_lr["news2026_val__final"][:, 63:], z_lr["fineweb_val__final"][:, 63:], z_lr["code_val__final"][:, 63:])
+    z_full_rep_p = os.path.join(RUN, "cpt_full_lr3e-5_replay50_news2026_lps.npz")
+    v_full_rep = None
+    if os.path.exists(z_full_rep_p):
+        z_fr = np.load(z_full_rep_p)
+        v_full_rep = news_vals(z_fr["news2026_val__final"][:, 63:], z_fr["fineweb_val__final"][:, 63:], z_fr["code_val__final"][:, 63:])
+
+    ttt_tuned_row = None
+    ttt_lora_p = os.path.join(RUN, "tttnn_sweep", "lora16.json")
+    if os.path.exists(ttt_lora_p):
+        r = json.load(open(ttt_lora_p))["results"]["adamw_s3"]
+        ttt_tuned_row = (
+            r["news2026_val"]["nll"],
+            r["news2026_val"]["clean_nll"],
+            r["fineweb_val"]["nll"],
+            r["code_val"]["nll"],
+        )
+
+    news_entries = [
+        ("base", "Base model", (bn_all, bn_cl, bn_fw, bn_cd), False),
+        ("header", r"\emph{Weight updates}"),
+        ("row", r"LoRA CPT~\citep{hu2022lora}", v_lora, False),
+    ]
+    if v_lora_rep is not None:
+        news_entries.append(("row", r"LoRA CPT + 50\% FineWeb replay", v_lora_rep, False))
+    news_entries.append(("row", r"Full CPT~\citep{gururangan2020dont}", v_full_cpt, False))
+    if v_full_rep is not None:
+        news_entries.append(("row", r"Full CPT + 50\% FineWeb replay", v_full_rep, False))
+    news_entries.extend([
+        ("header", r"\emph{Frozen weights: baselines}"),
+        ("row", r"kNN-LM~\citep{khandelwal2020knnlm}", v_knn_fixed, False),
+    ])
+    if v_knn_best is not None:
+        news_entries.append(("row", r"kNN-LM, mid-layer keys", v_knn_best, False))
+    if "concat8" in eq_vals_map:
+        news_entries.append(("row", r"Concatenated RAG~\citep{ram2023incontext}", eq_vals_map["concat8"], False))
+    if "replug" in eq_vals_map:
+        news_entries.append(("row", r"REPLUG~\citep{shi2024replug}", eq_vals_map["replug"], False))
+    if "bma" in eq_vals_map:
+        news_entries.append(("row", r"BMA~\citep{hoeting1999bma}", eq_vals_map["bma"], False))
+    if ttt_tuned_row is not None:
+        news_entries.append(("row", r"TTT-NN~\citep{hardt2024ttt}", ttt_tuned_row, False))
+    elif "layer9" in ttt_vals_map:
+        news_entries.append(("row", r"TTT-NN~\citep{hardt2024ttt} (1 step, layer 9)", ttt_vals_map["layer9"], False))
+    if "0.7" in grace_vals_map:
+        news_entries.append(("row", r"GRACE~\citep{hartvigsen2023grace}", grace_vals_map["0.7"], False))
+    news_entries.append(("header", r"\emph{Frozen weights: ours}"))
+    if gm_def07 is not None:
+        news_entries.append(("row", r"Gradient memory, layer 9", gm_def07, False))
+    news_entries.extend([
+        ("row", r"Gradient memory, 5 layers", v_gm_5l, False),
+        ("row", r"\method{}, base + passages", v_mors_docs, False),
+        ("row", r"\method{}, base + passages + GM", v_mors_full, True),
+    ])
+
+    def render_news_table(entries, bold_best=True):
+        mvals = [e[2] for e in entries if e[0] == "row"]
+        col_best = [
+            min(round(v[c], 3) for v in mvals if v[c] is not None)
+            for c in range(4)
+        ] if bold_best else [None] * 4
+        lines = []
+        first_hdr = True
+        for item in entries:
+            kind = item[0]
+            if kind == "base":
+                _, label, vals, _ = item
+                lines.append(f"{label} & " + " & ".join(fmt_nll(v) for v in vals) + r"\\")
+                lines.append(r"\midrule")
+            elif kind == "header":
+                prefix = "" if first_hdr else r"\midrule "
+                first_hdr = False
+                lines.append(f"{prefix}\\multicolumn{{5}}{{@{{}}l}}{{{item[1]}}}\\\\")
+            else:
+                _, label, vals, bold_lbl = item
+                lbl_tex = f"\\textbf{{{label}}}" if bold_lbl else label
+                cells = [
+                    fmt_nll(vals[c], bold=(bold_best and vals[c] is not None and round(vals[c], 3) == col_best[c]))
+                    for c in range(4)
+                ]
+                lines.append(f"\\quad {lbl_tex} & " + " & ".join(cells) + r"\\")
+        return "\n".join(lines)
+
+    out.append("\\def\\TabNewsPostCutoffBody{%\n" + render_news_table(news_entries, bold_best=True) + "\n}")
+    out.append(f"\\def\\NewsPlainAll{{{bn_all:.3f}}}")
+    out.append(f"\\def\\NewsPlainClean{{{bn_cl:.3f}}}")
+
+    # 3b. News-2026 internal ablations & diagnostic variants (Appendix)
+    abl_entries = [
+        ("base", "Base Qwen3-1.7B", (bn_all, bn_cl, bn_fw, bn_cd), False),
+        ("header", r"\emph{Global-step \& baseline variants}"),
+        ("row", "Global 1-step (layer 9)", v_glob_l9, False),
+        ("row", "Global 1-step (5 layers)", v_glob_5l, False),
+    ]
+    if "concat4" in eq_vals_map:
+        abl_entries.append(("row", r"Concatenated RAG~\citep{ram2023incontext} (top-4 passages)", eq_vals_map["concat4"], False))
+    if "full" in ttt_vals_map:
+        abl_entries.append(("row", r"TTT-NN~\citep{hardt2024ttt} (1 step, all weights)", ttt_vals_map["full"], False))
+    if "0.5" in grace_vals_map:
+        abl_entries.append(("row", r"GRACE~\citep{hartvigsen2023grace} ($M{=}256$, $\tau{=}0.5$)", grace_vals_map["0.5"], False))
+    abl_entries.extend([
+        ("header", r"\emph{Gradient Memory \& \method{} component ablations (ours)}"),
+        ("row", "Gradient Memory (L9, no gate)", v_gm_l9, False),
+        ("row", "Gradient Memory (L16, no gate)", v_gm_l16, False),
+        ("row", r"\method{} (base + GM L9)", v_mors_l9, False),
+        ("row", r"\method{} (base + GM 5L)", v_mors_5l, False),
+        ("row", r"\method{} (16 passages + GM 5L, gated, shared search, int8)", v_mors_gated, False),
+        ("row", r"\method{} (16 passages + GM 5L, gated, shared search, 1-bit)", v_mors_gated1, False),
+    ])
+    out.append("\\def\\TabNewsAblationsBody{%\n" + render_news_table(abl_entries, bold_best=False) + "\n}")
+
+    # 4. News-2026-09 datastore scaling + rank compression table
+    srows = [
+        f"Base Qwen3-1.7B & {fmt_nll(bn_all)} & {fmt_nll(bn_cl)} & {fmt_nll(bn_all)} & {fmt_nll(bn_fw)}\\\\",
+        r"\midrule",
+        r"\multicolumn{5}{@{}l}{\emph{Datastore size (layer 9, cosine keys)}}\\",
+    ]
+    for sz, fn in [
+        ("0.5M", "grad_memory_news2026_0.5M_9o.npz"),
+        ("1M", "grad_memory_news2026_1M_9o.npz"),
+        ("5M", "grad_memory_news2026_5M_9o.npz"),
+        ("20M", "grad_memory_news2026_depth.npz"),
+    ]:
+        z = np.load(os.path.join(RUN, fn))
+        best_c = min(("0.02", "0.05", "0.1", "0.15", "0.2", "0.3", "0.5"),
+                     key=lambda c: wnll(z[f"news2026_val__news2026_20M__9o:soft0.3_c{c}"][:, 63:], tune).mean())
+        best_dc = min(("0.02", "0.05", "0.1", "0.15", "0.2", "0.3", "0.5"),
+                      key=lambda c: wnll(z[f"news2026_val__news2026_20M__9o:dense_c{c}"][:, 63:], tune).mean())
+        va = float(wnll(z[f"news2026_val__news2026_20M__9o:soft0.3_c{best_c}"][:, 63:], test).mean())
+        vc = float(wnll(z[f"news2026_val__news2026_20M__9o:soft0.3_c{best_c}"][:, 63:], clean_test).mean())
+        vd = float(wnll(z[f"news2026_val__news2026_20M__9o:dense_c{best_dc}"][:, 63:], test).mean())
+        vf = float(wnll(z[f"fineweb_val__news2026_20M__9o:soft0.3_c{best_c}"][:, 63:], test).mean())
+        srows.append(f"\\quad {sz} & {fmt_nll(va)} & {fmt_nll(vc)} & {fmt_nll(vd)} & {fmt_nll(vf)}\\\\")
+
+    srows.append(r"\addlinespace[2pt]\multicolumn{5}{@{}l}{\emph{PCA value compression (20M News, L9)}}\\")
+    zr = np.load(os.path.join(RUN, "grad_memory_news2026_9o_rank.npz"))
+    for label, tag in [
+        ("Full (2048, int8)", "9o:soft0.3"),
+        ("Top-512 (fp16)", "9o:soft0.3_r512"),
+        ("Top-128 (fp16)", "9o:soft0.3_r128"),
+        ("Top-32 (fp16)", "9o:soft0.3_r32"),
+    ]:
+        best_c = min(("0.05", "0.1", "0.15", "0.2"),
+                     key=lambda c: wnll(zr[f"news2026_val__news2026_20M__{tag}_c{c}"][:, 63:], tune).mean())
+        va = float(wnll(zr[f"news2026_val__news2026_20M__{tag}_c{best_c}"][:, 63:], test).mean())
+        vc = float(wnll(zr[f"news2026_val__news2026_20M__{tag}_c{best_c}"][:, 63:], clean_test).mean())
+        vf = float(wnll(zr[f"fineweb_val__news2026_20M__{tag}_c{best_c}"][:, 63:], test).mean())
+        srows.append(f"\\quad {label} & {fmt_nll(va)} & {fmt_nll(vc)} & -- & {fmt_nll(vf)}\\\\")
+    out.append("\\def\\TabNewsScaleRankBody{%\n" + "\n".join(srows) + "\n}")
+
+    # 5. Mechanism & hyperparameter sensitivity table (Wikipedia 20M, layer 9)
+    if gm_w:
+        mrows = [
+            f"Base Qwen3-1.7B & -- & {fmt_nll(bw_w)} & {fmt_nll(bw_f)} & {fmt_nll(bw_c)}\\\\",
+            r"\midrule",
+            r"\multicolumn{5}{@{}l}{\emph{Cosine gate $\tau$ ($k{=}64, \beta_{\mathrm{sm}}{=}0.3, d{=}256, c{=}0.05$)}}\\",
+        ]
+        for tau in ("-1.0", "0.5", "0.6", "0.7", "0.8"):
+            r = gm_w["gm_deferral"][tau]
+            tstr = r"-\infty" if tau == "-1.0" else tau
+            af = (f"{r['active_frac']['wikipedia_val']*100:.0f} / "
+                  f"{r['active_frac']['fineweb_val']*100:.0f} / "
+                  f"{r['active_frac']['code_val']*100:.0f}\\%")
+            mrows.append(
+                f"\\quad $\\tau={tstr}$ & {af} & "
+                f"{fmt_nll(bw_w + r['wikipedia_val']['diff'])} & "
+                f"{fmt_nll(bw_f + r['fineweb_val']['diff'])} & "
+                f"{fmt_nll(bw_c + r['code_val']['diff'])}\\\\"
+            )
+        mrows.append(r"\multicolumn{5}{@{}l}{\emph{Neighbors $k$ ($\beta_{\mathrm{sm}}{=}0.3, d{=}256, c{=}0.05$)}}\\")
+        for k in ("8", "16", "32", "64", "128", "256"):
+            r = gm_w["sensitivity_k"][k]
+            mrows.append(
+                f"\\quad $k={k}$ & -- & {fmt_nll(bw_w + r['wikipedia_val']['diff'])} & "
+                f"{fmt_nll(bw_f + r['fineweb_val']['diff'])} & {fmt_nll(bw_c + r['code_val']['diff'])}\\\\"
+            )
+        mrows.append(r"\multicolumn{5}{@{}l}{\emph{Temperature multiplier $\beta_{\mathrm{sm}}$ ($k{=}64, d{=}256, c{=}0.05$)}}\\")
+        for T in ("0.1", "0.3", "1.0", "3.0"):
+            r = gm_w["sensitivity_T"][T]
+            mrows.append(
+                f"\\quad $\\beta_{{\\mathrm{{sm}}}}={T}$ & -- & {fmt_nll(bw_w + r['wikipedia_val']['diff'])} & "
+                f"{fmt_nll(bw_f + r['fineweb_val']['diff'])} & {fmt_nll(bw_c + r['code_val']['diff'])}\\\\"
+            )
+        mrows.append(r"\multicolumn{5}{@{}l}{\emph{Key dim $d$ ($k{=}64, \beta_{\mathrm{sm}}{=}0.3, c{=}0.05$)}}\\")
+        for d in ("64", "128", "256", "512"):
+            r = gm_w["sensitivity_dim"][d]
+            mrows.append(
+                f"\\quad $d={d}$ & -- & {fmt_nll(bw_w + r['wikipedia_val']['diff'])} & "
+                f"{fmt_nll(bw_f + r['fineweb_val']['diff'])} & {fmt_nll(bw_c + r['code_val']['diff'])}\\\\"
+            )
+        mrows.append(r"\multicolumn{5}{@{}l}{\emph{Step size $c$ ($k{=}64, \beta_{\mathrm{sm}}{=}0.3, d{=}256$, Wiki only)}}\\")
+        for c in ("0.01", "0.02", "0.05", "0.1", "0.2", "0.35"):
+            r = gm_w["sensitivity_c"][c]
+            mrows.append(f"\\quad $c={c}$ & -- & {fmt_nll(bw_w + r['diff'])} & -- & --\\\\")
+        out.append("\\def\\TabMechSensBody{%\n" + "\n".join(mrows) + "\n}")
+
+    # 6. GPT-2 Large News-2026 replication table
+    gpt2_dir = find_gpt2_run()
+    if gpt2_dir:
+        g2 = json.load(open(os.path.join(gpt2_dir, "news2026_replication.json")))
+        # Exact GPT-2 Large test-half base NLLs (verified from gm_depth.npz)
+        bg_all, bg_cl, bg_fw, bg_cd = 2.677876, 2.702389, 2.808966, 2.518567
+        lay = g2["layers"]
+        kn = g2["knn"]["tuned"]
+        ds = g2["knn"]["docs_share"]
+        dg = g2["knn"]["docs_gm_share"]
+        lora2 = g2["cpt"]["lora"]
+        full2 = g2["cpt"]["full"]
+
+        g2_items = [
+            ("header", r"\emph{Parametric adaptation (1 epoch)}"),
+            ("row", r"LoRA CPT~\citep{hu2022lora}", (
+                bg_all + lora2["news2026_val"]["diff"],
+                bg_cl + lora2["news2026_val_clean"]["diff"],
+                bg_fw + lora2["fineweb_val"]["diff"],
+                bg_cd + lora2["code_val"]["diff"],
+            ), False),
+            ("row", "Full CPT (all weights)", (
+                bg_all + full2["news2026_val"]["diff"],
+                bg_cl + full2["news2026_val_clean"]["diff"],
+                bg_fw + full2["fineweb_val"]["diff"],
+                bg_cd + full2["code_val"]["diff"],
+            ), False),
+            ("header", r"\emph{Non-parametric baselines}"),
+            ("row", "Global 1-step (5L)", (
+                bg_all + lay["all"]["dense"]["all"]["diff"],
+                bg_cl + lay["all"]["dense"]["clean"]["diff"],
+                bg_fw + lay["all"]["dense"]["fineweb"]["diff"],
+                bg_cd + lay["all"]["dense"]["code"]["diff"],
+            ), False),
+            ("row", r"kNN-LM~\citep{khandelwal2020knnlm}", (
+                bg_all + kn["all"]["diff"],
+                bg_cl + kn["clean"]["diff"],
+                bg_fw + kn["fineweb"]["diff"],
+                bg_cd + kn["code"]["diff"],
+            ), False),
+            ("header", r"\emph{Ours (frozen weights)}"),
+            ("row", "GM 5L", (
+                bg_all + lay["all"]["soft0.3"]["all"]["diff"],
+                bg_cl + lay["all"]["soft0.3"]["clean"]["diff"],
+                bg_fw + lay["all"]["soft0.3"]["fineweb"]["diff"],
+                bg_cd + lay["all"]["soft0.3"]["code"]["diff"],
+            ), False),
+            ("row", r"\method{} (16 passages)", (
+                bg_all + ds["all"]["diff"],
+                bg_cl + ds["clean"]["diff"],
+                bg_fw + ds["fineweb"]["diff"],
+                bg_cd + ds["code"]["diff"],
+            ), False),
+            ("row", r"\method{} (16 passages + GM 5L)", (
+                bg_all + dg["all"]["diff"],
+                bg_cl + dg["clean"]["diff"],
+                bg_fw + dg["fineweb"]["diff"],
+                bg_cd + dg["code"]["diff"],
+            ), True),
+        ]
+        g2_mvals = [item[2] for item in g2_items if item[0] == "row"]
+        g2_best = [min(round(vals[c], 3) for vals in g2_mvals) for c in range(4)]
+        grows = [
+            f"Base GPT-2 Large & {fmt_nll(bg_all)} & {fmt_nll(bg_cl)} & {fmt_nll(bg_fw)} & {fmt_nll(bg_cd)}\\\\",
+            r"\midrule",
+        ]
+        first_g2 = True
+        for item in g2_items:
+            if item[0] == "header":
+                prefix = "" if first_g2 else r"\addlinespace[2pt]"
+                first_g2 = False
+                grows.append(f"{prefix}\\multicolumn{{5}}{{@{{}}l}}{{{item[1]}}}\\\\")
+            else:
+                _, label, vals, bold_lbl = item
+                lbl_tex = f"\\textbf{{{label}}}" if bold_lbl else label
+                cells = [fmt_nll(vals[c], bold=(round(vals[c], 3) == g2_best[c])) for c in range(4)]
+                grows.append(f"\\quad {lbl_tex} & " + " & ".join(cells) + r"\\")
+        out.append("\\def\\TabGpt2ReplicationBody{%\n" + "\n".join(grows) + "\n}")
+
+    # 7. Spectral effective rank table across all 4 regimes
+    spec_path = os.path.join(RUN, "spectral_effective_rank.json")
+    if os.path.exists(spec_path):
+        sp = json.load(open(spec_path))["spectra"]
+        rrows = []
+        for key, label, g32 in [
+            ("news2026", "News-2026-09 (post-cutoff)", "21\\%"),
+            ("wiki20M", "Wikipedia (stylistic shift)", "72\\%"),
+            ("code20M", "Python code (in-dist.)", "--"),
+            ("fineweb", "FineWeb-Edu (in-dist.)", "--"),
+        ]:
+            if key in sp:
+                s = sp[key]
+                rrows.append(
+                    f"{label} & {s['rms_grad']:.2f} & {s['effective_rank']:,.0f} & "
+                    f"{s['top32_share']*100:.1f}\\% & {s['top256_share']*100:.1f}\\% & {g32}\\\\"
+                )
+        out.append("\\def\\TabSpectralRankBody{%\n" + "\n".join(rrows) + "\n}")
+
+    # 8. Equal-FLOP 9-slice safety table across Qwen3-1.7B domains
+    if os.path.exists(eq_path):
+        eq = json.load(open(eq_path))["slices"]
+        base_map = {
+            "news2026_val": bn_all,
+            "fineweb_val": bn_fw,
+            "code_val": bn_cd,
+            "wikipedia_val": bw_w,
+        }
+        erows = []
+        for sl, label in [
+            ("news2026_val__news2026_20M", "News / News"),
+            ("fineweb_val__news2026_20M", "FineWeb / News"),
+            ("code_val__news2026_20M", "Code / News"),
+            ("wikipedia_val__wikipedia", "Wiki / Wiki"),
+            ("fineweb_val__wikipedia", "FineWeb / Wiki"),
+            ("fineweb_val__fineweb", "FineWeb / FineWeb"),
+            ("code_val__code20M", "Code / Code"),
+            ("fineweb_val__code20M", "FineWeb / Code"),
+            ("wikipedia_val__code20M", "Wiki / Code"),
+        ]:
+            if sl in eq:
+                d = eq[sl]
+                ev = sl.split("__")[0]
+                b = base_map[ev]
+                vals = [b + d[m]["diff"] for m in ("top1", "replug", "concat8", "bma", "share0.01")]
+                best_v = min(round(v, 3) for v in vals)
+                cells = [fmt_nll(v, bold=(round(v, 3) == best_v)) for v in vals]
+                erows.append(f"{label} & {fmt_nll(b)} & " + " & ".join(cells) + r"\\")
+        out.append("\\def\\TabEqualFlopAllBody{%\n" + "\n".join(erows) + "\n}")
+
+    # 9. Compute cost of adapting to the 20M News-2026 tokens (one V100 per GPU-hour)
+    cost_dir = os.path.join(RUN, "cost")
+    cost_files = {k: os.path.join(cost_dir, f) for k, f in [
+        ("full", "cpt_full_lr3e-5_news2026.json"), ("lora", "cpt_lora_r16_lr1e-4_news2026.json"),
+        ("gm9", "gm_9o.json"), ("gm5", "gm_5l_build.json"), ("ret", "retrieval.json")]}
+    if all(os.path.exists(p) for p in cost_files.values()):
+        cj = {k: json.load(open(p)) for k, p in cost_files.items()}
+        inf = cj["gm9"]["inference"]
+        ret = cj["ret"]
+        n_store = cj["gm9"]["store_tokens"]
+        per_layer = sum(cj["gm9"]["bytes_per_token_per_layer"].values()) * n_store
+        doc_bytes = 4 * n_store + ret["doc_index"]["bytes"]
+        x_docs = ret["docs"]["x_base"]
+        h = lambda s: s / 3600
+        build = {
+            "lora": h(cj["lora"]["config"]["train_s"]),
+            "full": cj["full"]["config"]["gpu_hours"],
+            "knn": h(ret["knn_store"]["build_s"]),
+            "gm9": cj["gm9"]["build_gpu_hours"],
+            "gm5": cj["gm5"]["build_gpu_hours"],
+            "docs": h(ret["doc_index"]["build_s"]),
+        }
+        lora_bytes = 2 * cj["lora"]["config"]["n_train"]
+        crows = [
+            ("Base Qwen3-1.7B", None, 1.0, None, (bn_cl, bn_fw)),
+            ("LoRA CPT", build["lora"], 1.0, lora_bytes, (v_lora[1], v_lora[2])),
+            ("Full CPT", build["full"], 1.0, 2 * 1_720_574_976, (v_full_cpt[1], v_full_cpt[2])),
+            ("kNN-LM ($\\lambda{=}0.10$)", build["knn"], ret["knn"]["x_base"], ret["knn_store"]["bytes"],
+             (v_knn_fixed[1], v_knn_fixed[2])),
+            ("GM L9", build["gm9"], inf["gm_1l"]["x_base"], per_layer, (gm_def07[1], gm_def07[2])),
+            ("GM 5L", build["gm5"], inf["gm_5l"]["x_base"], 5 * per_layer, (v_gm_5l[1], v_gm_5l[2])),
+            ("\\method{} (16 passages)", build["docs"], 1.0 + x_docs, doc_bytes, (v_mors_docs[1], v_mors_docs[2])),
+            ("\\method{} (16 passages + GM 5L)", build["docs"] + build["gm5"], x_docs + inf["gm_5l"]["x_base"],
+             doc_bytes + 5 * per_layer, (v_mors_full[1], v_mors_full[2])),
+        ]
+
+        def fmt_bytes(b):
+            if b is None:
+                return "--"
+            return f"{b / 1e9:.0f}\\,GB" if b >= 1e10 else (f"{b / 1e9:.1f}\\,GB" if b >= 1e9 else f"{b / 1e6:.0f}\\,MB")
+
+        lines = []
+        for i, (label, gh, xf, sb, (vc, vf)) in enumerate(crows):
+            gh_s = "--" if gh is None else (f"{gh:.2f}" if gh < 0.1 else f"{gh:.1f}")
+            lines.append(f"{label} & {gh_s} & {xf:.1f}$\\times$ & {fmt_bytes(sb)} & {fmt_nll(vc)} & {fmt_nll(vf)}\\\\")
+            if i == 0:
+                lines.append(r"\midrule")
+            if i == 2:
+                lines.append(r"\midrule")
+        out.append("\\def\\TabComputeCostBody{%\n" + "\n".join(lines) + "\n}")
+        out.append(f"\\def\\CostFullCptGpuH{{{build['full']:.1f}}}")
+        out.append(f"\\def\\CostLoraGpuH{{{build['lora']:.1f}}}")
+        out.append(f"\\def\\CostGmNineGpuH{{{build['gm9']:.1f}}}")
+        out.append(f"\\def\\CostGmFiveGpuH{{{build['gm5']:.1f}}}")
+        out.append(f"\\def\\CostFullCptWallH{{{cj['full']['config']['train_s'] / 3600:.1f}}}")
+        out.append(f"\\def\\CostGmNineX{{{inf['gm_1l']['x_base']:.1f}}}")
+        out.append(f"\\def\\CostGmFiveX{{{inf['gm_5l']['x_base']:.1f}}}")
+        out.append(f"\\def\\CostMorsFullX{{{x_docs + inf['gm_5l']['x_base']:.0f}}}")
+        out.append(f"\\def\\CostMorsDocsX{{{1.0 + x_docs:.0f}}}")
+        out.append(f"\\def\\CostKnnX{{{ret['knn']['x_base']:.1f}}}")
+        out.append(f"\\def\\CostBaseMsTok{{{inf['base']['ms_per_token']:.2f}}}")
+        out.append(f"\\def\\CostGmFiveGB{{{5 * per_layer / 1e9:.0f}}}")
+        out.append(f"\\def\\CostGmNineGB{{{per_layer / 1e9:.0f}}}")
+        base_ms = inf["base"]["ms_per_token"]
+
+        def breakeven_m(build_h, x):
+            return (build["full"] - build_h) * 3.6e6 / ((x - 1.0) * base_ms) / 1e6
+        be_gm9 = breakeven_m(build["gm9"], inf["gm_1l"]["x_base"])
+        be_mors = breakeven_m(build["docs"] + build["gm5"], x_docs + inf["gm_5l"]["x_base"])
+        out.append(f"\\def\\CostBreakevenGmNine{{{be_gm9:.1f}}}")
+        out.append(f"\\def\\CostBreakevenMors{{{be_mors:.1f}}}")
+        print(f"break-even (M scored tokens): gm9 {be_gm9:.2f}, mors {be_mors:.2f}")
+        print("cost rows:", [(r[0], r[1], round(r[2], 2), r[3]) for r in crows])
+
+    out_path = os.path.join(ROOT, "paper", "review_tables.tex")
+    with open(out_path, "w") as f:
+        f.write("\n".join(out) + "\n")
+    print("wrote", out_path)
+
+
+if __name__ == "__main__":
+    main()

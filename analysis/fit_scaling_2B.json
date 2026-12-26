@@ -1,0 +1,431 @@
+{
+ "config": {
+  "cells": [
+   "runs/rt2B_*/baselines_s*.json"
+  ],
+  "arm": "bma_all",
+  "slice": "fineweb_val__fineweb",
+  "method": "exact",
+  "out": "analysis/fit_scaling_2B.json"
+ },
+ "files": [
+  "runs/rt2B_r150M_s0/baselines_s100M.json",
+  "runs/rt2B_r150M_s0/baselines_s20M.json",
+  "runs/rt2B_r150M_s0/baselines_s2B.json",
+  "runs/rt2B_r150M_s0/baselines_s400M.json",
+  "runs/rt2B_r150M_s0/baselines_s4B.json",
+  "runs/rt2B_r150M_s1/baselines_s20M.json",
+  "runs/rt2B_r150M_s1/baselines_s400M.json",
+  "runs/rt2B_r1B_s0/baselines_s100M.json",
+  "runs/rt2B_r1B_s0/baselines_s20M.json",
+  "runs/rt2B_r1B_s0/baselines_s2B.json",
+  "runs/rt2B_r1B_s0/baselines_s400M.json",
+  "runs/rt2B_r20M_s0/baselines_s100M.json",
+  "runs/rt2B_r20M_s0/baselines_s20M.json",
+  "runs/rt2B_r20M_s0/baselines_s2B.json",
+  "runs/rt2B_r20M_s0/baselines_s400M.json",
+  "runs/rt2B_r20M_s0/baselines_s4B.json",
+  "runs/rt2B_r20M_s0/baselines_sx2B.json",
+  "runs/rt2B_r20M_s1/baselines_s20M.json",
+  "runs/rt2B_r20M_s1/baselines_s400M.json",
+  "runs/rt2B_r20M_s2/baselines_s20M.json",
+  "runs/rt2B_r20M_s2/baselines_s400M.json",
+  "runs/rt2B_r300M_s0/baselines_s100M.json",
+  "runs/rt2B_r300M_s0/baselines_s20M.json",
+  "runs/rt2B_r300M_s0/baselines_s2B.json",
+  "runs/rt2B_r300M_s0/baselines_s400M.json",
+  "runs/rt2B_r300M_s0/baselines_s4B.json",
+  "runs/rt2B_r300M_s1/baselines_s20M.json",
+  "runs/rt2B_r300M_s1/baselines_s400M.json",
+  "runs/rt2B_r40M_s0/baselines_s100M.json",
+  "runs/rt2B_r40M_s0/baselines_s20M.json",
+  "runs/rt2B_r40M_s0/baselines_s2B.json",
+  "runs/rt2B_r40M_s0/baselines_s400M.json",
+  "runs/rt2B_r40M_s0/baselines_s4B.json",
+  "runs/rt2B_r40M_s1/baselines_s20M.json",
+  "runs/rt2B_r40M_s1/baselines_s400M.json",
+  "runs/rt2B_r40M_s2/baselines_s20M.json",
+  "runs/rt2B_r40M_s2/baselines_s400M.json",
+  "runs/rt2B_r85M_s0/baselines_s100M.json",
+  "runs/rt2B_r85M_s0/baselines_s20M.json",
+  "runs/rt2B_r85M_s0/baselines_s2B.json",
+  "runs/rt2B_r85M_s0/baselines_s400M.json",
+  "runs/rt2B_r85M_s0/baselines_s4B.json",
+  "runs/rt2B_r85M_s0/baselines_sx2B.json",
+  "runs/rt2B_r85M_s1/baselines_s20M.json",
+  "runs/rt2B_r85M_s1/baselines_s400M.json",
+  "runs/rt2B_r85M_s2/baselines_s20M.json",
+  "runs/rt2B_r85M_s2/baselines_s400M.json"
+ ],
+ "parametric": {
+  "E": 2.6182631147751745,
+  "A": 92.50762600770946,
+  "alpha": 0.29033806287090935
+ },
+ "gain": {
+  "g": 8.363962391078514e-05,
+  "beta": 0.48458954738961985,
+  "gamma": 0.14905332836451776,
+  "n_cells": 29,
+  "rmse_log": 0.11318793385781908
+ },
+ "baseline": {
+  "r20M": {
+   "N": 18915328.0,
+   "nll": 3.332517464955648,
+   "seed_sd": 0.002081149881829236,
+   "seeds": 3
+  },
+  "r40M": {
+   "N": 39389440.0,
+   "nll": 3.19548765818278,
+   "seed_sd": 0.004736602485004134,
+   "seeds": 3
+  },
+  "r85M": {
+   "N": 85056000.0,
+   "nll": 3.073361794153849,
+   "seed_sd": 0.004745277630581308,
+   "seeds": 3
+  },
+  "r150M": {
+   "N": 154328832.0,
+   "nll": 3.0105926990509033,
+   "seed_sd": 5.495949045820582e-05,
+   "seeds": 2
+  },
+  "r300M": {
+   "N": 302311424.0,
+   "nll": 2.9396005868911743,
+   "seed_sd": 0.0019250994525835958,
+   "seeds": 2
+  },
+  "r1B": {
+   "N": 1019937792.0,
+   "nll": 2.8407678604125977,
+   "seed_sd": null,
+   "seeds": 1
+  }
+ },
+ "cells": [
+  {
+   "size": "r20M",
+   "N": 18915328.0,
+   "S": 20000000.0,
+   "nll": 3.308077345801344,
+   "seeds": 3,
+   "seed_sd": 0.0010734748457744217,
+   "gain": 0.024440119154303996,
+   "equivalent_params": 21255762.27228743,
+   "param_multiplier": 1.123732153747872
+  },
+  {
+   "size": "r20M",
+   "N": 18915328.0,
+   "S": 100000000.0,
+   "nll": 3.2747150689219477,
+   "seeds": 1,
+   "seed_sd": null,
+   "gain": 0.05780239603370019,
+   "equivalent_params": 25213252.769824143,
+   "param_multiplier": 1.3329535057401143
+  },
+  {
+   "size": "r20M",
+   "N": 18915328.0,
+   "S": 400000000.0,
+   "nll": 3.2321382958430203,
+   "seeds": 3,
+   "seed_sd": 0.0013892689996717522,
+   "gain": 0.10037916911262768,
+   "equivalent_params": 31764032.90671774,
+   "param_multiplier": 1.6792747610148626
+  },
+  {
+   "size": "r20M",
+   "N": 18915328.0,
+   "S": 2000000000.0,
+   "nll": 3.1136391838844775,
+   "seeds": 1,
+   "seed_sd": null,
+   "gain": 0.21887828107117047,
+   "equivalent_params": 66489258.232133195,
+   "param_multiplier": 3.515099406795018
+  },
+  {
+   "size": "r20M",
+   "N": 18915328.0,
+   "S": 4000000000.0,
+   "nll": 3.0019465429096015,
+   "seeds": 1,
+   "seed_sd": null,
+   "gain": 0.33057092204604643,
+   "equivalent_params": 160299986.40986365,
+   "param_multiplier": 8.474607810653014
+  },
+  {
+   "size": "r40M",
+   "N": 39389440.0,
+   "S": 20000000.0,
+   "nll": 3.1729407590168486,
+   "seeds": 3,
+   "seed_sd": 0.00458990629892483,
+   "gain": 0.022546899165931222,
+   "equivalent_params": 45042123.728122324,
+   "param_multiplier": 1.1435075931042007
+  },
+  {
+   "size": "r40M",
+   "N": 39389440.0,
+   "S": 100000000.0,
+   "nll": 3.1459665824121057,
+   "seeds": 1,
+   "seed_sd": null,
+   "gain": 0.049521075770674106,
+   "equivalent_params": 53479774.262363784,
+   "param_multiplier": 1.3577185728551557
+  },
+  {
+   "size": "r40M",
+   "N": 39389440.0,
+   "S": 400000000.0,
+   "nll": 3.1108580564724586,
+   "seeds": 3,
+   "seed_sd": 0.003497151659319642,
+   "gain": 0.08462960171032119,
+   "equivalent_params": 67791144.00672239,
+   "param_multiplier": 1.7210486873314876
+  },
+  {
+   "size": "r40M",
+   "N": 39389440.0,
+   "S": 2000000000.0,
+   "nll": 3.006599327765076,
+   "seeds": 1,
+   "seed_sd": null,
+   "gain": 0.1888883304177038,
+   "equivalent_params": 153781219.0548609,
+   "param_multiplier": 3.904123009996103
+  },
+  {
+   "size": "r40M",
+   "N": 39389440.0,
+   "S": 4000000000.0,
+   "nll": 2.90163210700118,
+   "seeds": 1,
+   "seed_sd": null,
+   "gain": 0.2938555511815997,
+   "equivalent_params": 455270546.3309286,
+   "param_multiplier": 11.55818783742365
+  },
+  {
+   "size": "r85M",
+   "N": 85056000.0,
+   "S": 20000000.0,
+   "nll": 3.0548619848165193,
+   "seeds": 3,
+   "seed_sd": 0.0012237516182048986,
+   "gain": 0.018499809337329864,
+   "equivalent_params": 102725321.67279583,
+   "param_multiplier": 1.2077375102614258
+  },
+  {
+   "size": "r85M",
+   "N": 85056000.0,
+   "S": 100000000.0,
+   "nll": 3.032761093945341,
+   "seeds": 1,
+   "seed_sd": null,
+   "gain": 0.040600700208508034,
+   "equivalent_params": 122851563.12782256,
+   "param_multiplier": 1.4443609284215406
+  },
+  {
+   "size": "r85M",
+   "N": 85056000.0,
+   "S": 400000000.0,
+   "nll": 3.0040278118551194,
+   "seeds": 3,
+   "seed_sd": 0.0009066538138592869,
+   "gain": 0.06933398229872978,
+   "equivalent_params": 157340818.1133792,
+   "param_multiplier": 1.849849723868736
+  },
+  {
+   "size": "r85M",
+   "N": 85056000.0,
+   "S": 2000000000.0,
+   "nll": 2.90573862547898,
+   "seeds": 1,
+   "seed_sd": null,
+   "gain": 0.16762316867486904,
+   "equivalent_params": 433259398.97754234,
+   "param_multiplier": 5.093813475563656
+  },
+  {
+   "size": "r85M",
+   "N": 85056000.0,
+   "S": 4000000000.0,
+   "nll": 2.80677678525684,
+   "seeds": 1,
+   "seed_sd": null,
+   "gain": 0.266585008897009,
+   "equivalent_params": 1853259987.2816575,
+   "param_multiplier": 21.788703763187282
+  },
+  {
+   "size": "r150M",
+   "N": 154328832.0,
+   "S": 20000000.0,
+   "nll": 2.9963114241980255,
+   "seeds": 2,
+   "seed_sd": 0.002373320552152709,
+   "gain": 0.014281274852877779,
+   "equivalent_params": 168680707.84259957,
+   "param_multiplier": 1.092995428375947
+  },
+  {
+   "size": "r150M",
+   "N": 154328832.0,
+   "S": 100000000.0,
+   "nll": 2.9741734899096306,
+   "seeds": 1,
+   "seed_sd": null,
+   "gain": 0.036419209141272724,
+   "equivalent_params": 207648098.3662215,
+   "param_multiplier": 1.345491284261268
+  },
+  {
+   "size": "r150M",
+   "N": 154328832.0,
+   "S": 400000000.0,
+   "nll": 2.9485257765343644,
+   "seeds": 2,
+   "seed_sd": 0.002756983070440766,
+   "gain": 0.06206692251653889,
+   "equivalent_params": 268659116.9950544,
+   "param_multiplier": 1.740822589748197
+  },
+  {
+   "size": "r150M",
+   "N": 154328832.0,
+   "S": 2000000000.0,
+   "nll": 2.850881659884411,
+   "seeds": 1,
+   "seed_sd": null,
+   "gain": 0.15971103916649243,
+   "equivalent_params": 898400994.4293727,
+   "param_multiplier": 5.821342537144146
+  },
+  {
+   "size": "r150M",
+   "N": 154328832.0,
+   "S": 4000000000.0,
+   "nll": 2.753512287202338,
+   "seeds": 1,
+   "seed_sd": null,
+   "gain": 0.2570804118485652,
+   "equivalent_params": 5816036310.521728,
+   "param_multiplier": 37.685999661565035
+  },
+  {
+   "size": "r300M",
+   "N": 302311424.0,
+   "S": 20000000.0,
+   "nll": 2.9227065713286318,
+   "seeds": 2,
+   "seed_sd": 0.0013685843114096242,
+   "gain": 0.016894015562542553,
+   "equivalent_params": 355603443.3219582,
+   "param_multiplier": 1.1762818573536877
+  },
+  {
+   "size": "r300M",
+   "N": 302311424.0,
+   "S": 100000000.0,
+   "nll": 2.9037169581053073,
+   "seeds": 1,
+   "seed_sd": null,
+   "gain": 0.03588362878586704,
+   "equivalent_params": 443919796.41375256,
+   "param_multiplier": 1.4684188594002738
+  },
+  {
+   "size": "r300M",
+   "N": 302311424.0,
+   "S": 400000000.0,
+   "nll": 2.884535807117464,
+   "seeds": 2,
+   "seed_sd": 0.0002591895255048773,
+   "gain": 0.05506477977371027,
+   "equivalent_params": 564096102.9910269,
+   "param_multiplier": 1.8659437196492676
+  },
+  {
+   "size": "r300M",
+   "N": 302311424.0,
+   "S": 2000000000.0,
+   "nll": 2.793158673112801,
+   "seeds": 1,
+   "seed_sd": null,
+   "gain": 0.14644191377837323,
+   "equivalent_params": 2399360447.9876356,
+   "param_multiplier": 7.936717760251216
+  },
+  {
+   "size": "r300M",
+   "N": 302311424.0,
+   "S": 4000000000.0,
+   "nll": 2.696876177741374,
+   "seeds": 1,
+   "seed_sd": null,
+   "gain": 0.2427244091498002,
+   "equivalent_params": 37690540693.84356,
+   "param_multiplier": 124.67454982397079
+  },
+  {
+   "size": "r1B",
+   "N": 1019937792.0,
+   "S": 20000000.0,
+   "nll": 2.823182611201722,
+   "seeds": 1,
+   "seed_sd": null,
+   "gain": 0.017585249210875453,
+   "equivalent_params": 1390320275.5931036,
+   "param_multiplier": 1.3631422293577524
+  },
+  {
+   "size": "r1B",
+   "N": 1019937792.0,
+   "S": 100000000.0,
+   "nll": 2.8106327601717322,
+   "seeds": 1,
+   "seed_sd": null,
+   "gain": 0.03013510024086541,
+   "equivalent_params": 1728417165.3195026,
+   "param_multiplier": 1.6946299851584503
+  },
+  {
+   "size": "r1B",
+   "N": 1019937792.0,
+   "S": 400000000.0,
+   "nll": 2.7958881634201207,
+   "seeds": 1,
+   "seed_sd": null,
+   "gain": 0.04487969699247696,
+   "equivalent_params": 2274737892.0209365,
+   "param_multiplier": 2.2302712085610574
+  },
+  {
+   "size": "r1B",
+   "N": 1019937792.0,
+   "S": 2000000000.0,
+   "nll": 2.7150131049867534,
+   "seeds": 1,
+   "seed_sd": null,
+   "gain": 0.12575475542584424,
+   "equivalent_params": 18437874892.73952,
+   "param_multiplier": 18.077450445859665
+  }
+ ]
+}

@@ -1,0 +1,247 @@
+{
+ "20M": {
+  "r20M": {
+   "fineweb_val/docs": -0.00860316715591344,
+   "fineweb_val/ralm": 0.012662193935769816,
+   "wikipedia_val/docs": -0.018151268542709875,
+   "wikipedia_val/ralm": 0.006481758671103373,
+   "knn": -0.00023913934006140024,
+   "acc/ralm_top1": 2.0666666666666664,
+   "ans_nll/ralm_top1": -0.3511267676871815,
+   "acc/bma_docs": 2.750000000000001,
+   "ans_nll/bma_docs": -0.516035165233396
+  },
+  "r40M": {
+   "fineweb_val/docs": -0.007333460275257706,
+   "fineweb_val/ralm": 0.013270050750495234,
+   "wikipedia_val/docs": -0.015224728850681041,
+   "wikipedia_val/ralm": 0.014938780063174515,
+   "knn": 0.001966761020461641
+  },
+  "r85M": {
+   "fineweb_val/docs": -0.006009685374535981,
+   "fineweb_val/ralm": 0.021139193075308524,
+   "wikipedia_val/docs": -0.020107206390594108,
+   "wikipedia_val/ralm": 0.018171812586216113,
+   "knn": 0.002836380168195155,
+   "acc/ralm_top1": 0.20000000000000018,
+   "ans_nll/ralm_top1": -0.08576693261845314,
+   "acc/bma_docs": 1.049999999999999,
+   "ans_nll/bma_docs": -0.30991920282105845
+  },
+  "r150M": {
+   "fineweb_val/docs": -0.0032200653457527947,
+   "fineweb_val/ralm": 0.030286631435927937,
+   "wikipedia_val/docs": -0.012800992495619213,
+   "wikipedia_val/ralm": 0.017429338835681665,
+   "knn": 0.004188254010918871
+  },
+  "r300M": {
+   "fineweb_val/docs": -0.003384650550628166,
+   "fineweb_val/ralm": 0.039796742750573044,
+   "wikipedia_val/docs": -0.007386042170652704,
+   "wikipedia_val/ralm": 0.034360484138053954,
+   "knn": 0.004858090595862928,
+   "acc/ralm_top1": 0.9333333333333341,
+   "ans_nll/ralm_top1": -0.13817229520599086,
+   "acc/bma_docs": 1.2833333333333328,
+   "ans_nll/bma_docs": -0.3735199530277124
+  }
+ },
+ "100M": {
+  "r20M": {
+   "fineweb_val/docs": -0.01288232388884952,
+   "fineweb_val/ralm": 0.011761853114310931,
+   "wikipedia_val/docs": -0.028604388281201057,
+   "wikipedia_val/ralm": -0.00016456811539248412,
+   "knn": -0.03563788032044404,
+   "acc/ralm_top1": 2.316666666666667,
+   "ans_nll/ralm_top1": -0.3628076886059641,
+   "acc/bma_docs": 2.616666666666667,
+   "ans_nll/bma_docs": -0.6013313361334524
+  },
+  "r40M": {
+   "fineweb_val/docs": -0.013181777756838745,
+   "fineweb_val/ralm": 0.010219757421029034,
+   "wikipedia_val/docs": -0.026195289413319875,
+   "wikipedia_val/ralm": 0.006671344678018954,
+   "knn": -0.02819529599286739
+  },
+  "r85M": {
+   "fineweb_val/docs": -0.011208076484373254,
+   "fineweb_val/ralm": 0.018530628841775677,
+   "wikipedia_val/docs": -0.03423651338906101,
+   "wikipedia_val/ralm": 0.0076711752254110446,
+   "knn": -0.02265928990523557,
+   "acc/ralm_top1": 0.5666666666666671,
+   "ans_nll/ralm_top1": -0.11070551599247658,
+   "acc/bma_docs": 1.0833333333333326,
+   "ans_nll/bma_docs": -0.3561640229872782
+  },
+  "r150M": {
+   "fineweb_val/docs": -0.007002010910353481,
+   "fineweb_val/ralm": 0.02616898259968336,
+   "wikipedia_val/docs": -0.023506465183181724,
+   "wikipedia_val/ralm": 0.010119372698927175,
+   "knn": -0.01785005203913876
+  },
+  "r300M": {
+   "fineweb_val/docs": -0.008142237691939468,
+   "fineweb_val/ralm": 0.03750423384453966,
+   "wikipedia_val/docs": -0.018457692010041122,
+   "wikipedia_val/ralm": 0.03077635616836153,
+   "knn": -0.014099123047673155,
+   "acc/ralm_top1": 0.7000000000000006,
+   "ans_nll/ralm_top1": -0.1339014237256849,
+   "acc/bma_docs": 1.5499999999999958,
+   "ans_nll/bma_docs": -0.42070366804274845
+  }
+ },
+ "400M": {
+  "r20M": {
+   "fineweb_val/docs": -0.021283497969573864,
+   "fineweb_val/ralm": 0.010334030951860643,
+   "wikipedia_val/docs": -0.04215407503271702,
+   "wikipedia_val/ralm": -0.009718350795884196,
+   "knn": -0.0729378277166917,
+   "acc/ralm_top1": 2.8166666666666673,
+   "ans_nll/ralm_top1": -0.4327275926790435,
+   "acc/bma_docs": 3.583333333333336,
+   "ans_nll/bma_docs": -0.7161363671225214
+  },
+  "r40M": {
+   "fineweb_val/docs": -0.02226537700595735,
+   "fineweb_val/ralm": 0.009883629225696315,
+   "wikipedia_val/docs": -0.04302328175858163,
+   "wikipedia_val/ralm": -0.005411235779678275,
+   "knn": -0.05760377657795754
+  },
+  "r85M": {
+   "fineweb_val/docs": -0.01956389932646062,
+   "fineweb_val/ralm": 0.018151479681538796,
+   "wikipedia_val/docs": -0.05013690118706046,
+   "wikipedia_val/ralm": -0.003784209953070914,
+   "knn": -0.04840079760523558,
+   "acc/ralm_top1": 0.8666666666666656,
+   "ans_nll/ralm_top1": -0.11417371158980731,
+   "acc/bma_docs": 1.7499999999999978,
+   "ans_nll/bma_docs": -0.4131217732999299
+  },
+  "r150M": {
+   "fineweb_val/docs": -0.013226151788519843,
+   "fineweb_val/ralm": 0.02847342725862492,
+   "wikipedia_val/docs": -0.03589297965652675,
+   "wikipedia_val/ralm": 0.0048741466640808435,
+   "knn": -0.04103823221636092
+  },
+  "r300M": {
+   "fineweb_val/docs": -0.015356149959519762,
+   "fineweb_val/ralm": 0.03719055529085465,
+   "wikipedia_val/docs": -0.03443139313907459,
+   "wikipedia_val/ralm": 0.0228002886698036,
+   "knn": -0.03215200446258456,
+   "acc/ralm_top1": 1.483333333333329,
+   "ans_nll/ralm_top1": -0.12219030312021613,
+   "acc/bma_docs": 2.53333333333333,
+   "ans_nll/bma_docs": -0.4797790891433446
+  }
+ },
+ "2B": {
+  "r20M": {
+   "fineweb_val/docs": -0.049661893447859214,
+   "fineweb_val/ralm": -0.01178783209212704,
+   "wikipedia_val/docs": -0.06675261117314953,
+   "wikipedia_val/ralm": -0.018543182877061276,
+   "knn": -0.1748412587649326,
+   "acc/ralm_top1": 2.450000000000002,
+   "ans_nll/ralm_top1": -0.4742362673006255,
+   "acc/bma_docs": 4.066666666666668,
+   "ans_nll/bma_docs": -0.8037496042159132
+  },
+  "r40M": {
+   "fineweb_val/docs": -0.05472741550428428,
+   "fineweb_val/ralm": -0.017256746638006495,
+   "wikipedia_val/docs": -0.06784682561538202,
+   "wikipedia_val/ralm": -0.01569211730067594,
+   "knn": -0.15048062215219904
+  },
+  "r85M": {
+   "fineweb_val/docs": -0.05279617886085275,
+   "fineweb_val/ralm": -0.00804035404185558,
+   "wikipedia_val/docs": -0.0768814792139435,
+   "wikipedia_val/ralm": -0.0033733288858838802,
+   "knn": -0.13189080046555707,
+   "acc/ralm_top1": 0.633333333333334,
+   "ans_nll/ralm_top1": -0.14650231724166277,
+   "acc/bma_docs": 2.533333333333328,
+   "ans_nll/bma_docs": -0.47299908859086
+  },
+  "r150M": {
+   "fineweb_val/docs": -0.04081605786995002,
+   "fineweb_val/ralm": 0.00804537318531096,
+   "wikipedia_val/docs": -0.0558239971121029,
+   "wikipedia_val/ralm": 0.007144995303969301,
+   "knn": -0.12184553179727148
+  },
+  "r300M": {
+   "fineweb_val/docs": -0.045911052378248024,
+   "fineweb_val/ralm": 0.02036987129270722,
+   "wikipedia_val/docs": -0.05643216303800229,
+   "wikipedia_val/ralm": 0.026067911652085697,
+   "knn": -0.10838528730721157,
+   "acc/ralm_top1": 1.3999999999999977,
+   "ans_nll/ralm_top1": -0.13185515653411586,
+   "acc/bma_docs": 2.799999999999997,
+   "ans_nll/bma_docs": -0.5094227670872703
+  }
+ },
+ "2B held out": {
+  "r20M": {
+   "fineweb_val/docs": -0.052331257022828856,
+   "fineweb_val/ralm": -0.012941051023611757,
+   "wikipedia_val/docs": -0.07355650764308444,
+   "wikipedia_val/ralm": -0.030124601922504626,
+   "knn": -0.19793008063367318,
+   "acc/ralm_top1": 3.0166666666666675,
+   "ans_nll/ralm_top1": -0.5101268465242583,
+   "acc/bma_docs": 4.300000000000002,
+   "ans_nll/bma_docs": -0.8023597590296383
+  },
+  "r40M": {
+   "fineweb_val/docs": -0.06027537876670644,
+   "fineweb_val/ralm": -0.020254220987230995,
+   "wikipedia_val/docs": -0.07476406921314985,
+   "wikipedia_val/ralm": -0.026293421656356585,
+   "knn": null
+  },
+  "r85M": {
+   "fineweb_val/docs": -0.06613029961837025,
+   "fineweb_val/ralm": -0.01948435010070011,
+   "wikipedia_val/docs": -0.08112717315986939,
+   "wikipedia_val/ralm": -0.02053820222152948,
+   "knn": -0.15064315494905525,
+   "acc/ralm_top1": 1.3833333333333329,
+   "ans_nll/ralm_top1": -0.1492495350557904,
+   "acc/bma_docs": 1.9499999999999944,
+   "ans_nll/bma_docs": -0.4685818753672339
+  },
+  "r150M": {
+   "fineweb_val/docs": -0.05195294674505141,
+   "fineweb_val/ralm": -0.0024340053914124558,
+   "wikipedia_val/docs": -0.05953232451809182,
+   "wikipedia_val/ralm": -0.009673690548832554,
+   "knn": null
+  },
+  "r300M": {
+   "fineweb_val/docs": -0.06057234112626315,
+   "fineweb_val/ralm": 0.0056001900700089835,
+   "wikipedia_val/docs": -0.06398984515664902,
+   "wikipedia_val/ralm": 0.0029904113532348113,
+   "knn": null,
+   "acc/ralm_top1": 1.8166666666666682,
+   "ans_nll/ralm_top1": -0.1323348547152682,
+   "acc/bma_docs": 3.0666666666666638,
+   "ans_nll/bma_docs": -0.5121668433187795
+  }
+ }
+}

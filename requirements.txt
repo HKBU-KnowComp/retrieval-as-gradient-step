@@ -1,0 +1,22 @@
+# Pinned to the versions reported in the paper (Appendix: Software Packages and Metrics)
+# and installed in the project Python 3.11.13 environment.
+# CUDA wheels: torch 2.5.1+cu121 was used on the V100 cluster.
+torch==2.5.1
+transformers==4.57.6
+datasets==4.8.5
+faiss-cpu==1.15.1
+numpy==2.4.6
+scipy==1.17.1
+scikit-learn==1.9.1
+tiktoken==0.14.0
+lm_eval==0.4.8
+matplotlib==3.11.2
+tqdm==4.70.1
+huggingface-hub==0.36.2
+tokenizers==0.22.2
+safetensors==0.8.0
+pandas==3.1.1
+regex==2026.11.9
+packaging==26.3
+protobuf==7.36.2
+sacrebleu==2.6.0

@@ -1,0 +1,58 @@
+bytes	reason	path
+130	raw post-training / QA JSONL or download log	data/post/data.log
+6835	raw post-training / QA JSONL or download log	data/post/download.log
+383384	raw post-training / QA JSONL or download log	data/post/gsm8k.jsonl
+2418232	raw post-training / QA JSONL or download log	data/post/heldout.jsonl
+641118	raw post-training / QA JSONL or download log	data/post/ifeval.jsonl
+168960	raw post-training / QA JSONL or download log	data/post/ret_gsm8k_fineweb.npy
+168960	raw post-training / QA JSONL or download log	data/post/ret_gsm8k_math.npy
+128128	raw post-training / QA JSONL or download log	data/post/ret_heldout_fineweb.npy
+128128	raw post-training / QA JSONL or download log	data/post/ret_heldout_math.npy
+69376	raw post-training / QA JSONL or download log	data/post/ret_ifeval_fineweb.npy
+69376	raw post-training / QA JSONL or download log	data/post/ret_ifeval_math.npy
+10240128	raw post-training / QA JSONL or download log	data/post/ret_sft_train_fineweb.npy
+10240128	raw post-training / QA JSONL or download log	data/post/ret_sft_train_math.npy
+183102974	raw post-training / QA JSONL or download log	data/post/sft_train.jsonl
+10937467	raw LAMBADA / HellaSwag / ARC-Easy text	data/rt/bench.json
+97421	raw zero-shot / QA JSON text	data/tasks/arc_easy_n120_s0.json
+1633406	raw zero-shot / QA JSON text	data/tasks/arc_easy_n2000_s0.json
+13980	raw zero-shot / QA JSON text	data/tasks/arc_easy_n20_s0.json
+1807415	raw zero-shot / QA JSON text	data/tasks/arc_easy_train_n10300_s0.json
+372475	raw zero-shot / QA JSON text	data/tasks/arc_easy_train_n450_s0.json
+1807415	raw zero-shot / QA JSON text	data/tasks/arc_easy_train_n5300_s0.json
+12719	raw zero-shot / QA JSON text	data/tasks/blimp_n120_s0.json
+365993	raw zero-shot / QA JSON text	data/tasks/blimp_n2000_s0.json
+216169	raw zero-shot / QA JSON text	data/tasks/hellaswag_n120_s0.json
+3557567	raw zero-shot / QA JSON text	data/tasks/hellaswag_n2000_s0.json
+35289	raw zero-shot / QA JSON text	data/tasks/hellaswag_n20_s0.json
+17600555	raw zero-shot / QA JSON text	data/tasks/hellaswag_train_n10300_s0.json
+790219	raw zero-shot / QA JSON text	data/tasks/hellaswag_train_n450_s0.json
+9027025	raw zero-shot / QA JSON text	data/tasks/hellaswag_train_n5300_s0.json
+86940	raw zero-shot / QA JSON text	data/tasks/lambada_n120_s0.json
+1433557	raw zero-shot / QA JSON text	data/tasks/lambada_n2000_s0.json
+14077	raw zero-shot / QA JSON text	data/tasks/lambada_n20_s0.json
+48583	raw zero-shot / QA JSON text	data/tasks/openbookqa_n120_s0.json
+210947	raw zero-shot / QA JSON text	data/tasks/openbookqa_n2000_s0.json
+8283	raw zero-shot / QA JSON text	data/tasks/openbookqa_n20_s0.json
+2111201	raw zero-shot / QA JSON text	data/tasks/openbookqa_train_n10300_s0.json
+188571	raw zero-shot / QA JSON text	data/tasks/openbookqa_train_n450_s0.json
+2111201	raw zero-shot / QA JSON text	data/tasks/openbookqa_train_n5300_s0.json
+46956	raw zero-shot / QA JSON text	data/tasks/piqa_n120_s0.json
+737015	raw zero-shot / QA JSON text	data/tasks/piqa_n2000_s0.json
+8905	raw zero-shot / QA JSON text	data/tasks/piqa_n20_s0.json
+4130106	raw zero-shot / QA JSON text	data/tasks/piqa_train_n10300_s0.json
+176703	raw zero-shot / QA JSON text	data/tasks/piqa_train_n450_s0.json
+2119279	raw zero-shot / QA JSON text	data/tasks/piqa_train_n5300_s0.json
+71456	raw zero-shot / QA JSON text	data/tasks/sciq_n120_s0.json
+576673	raw zero-shot / QA JSON text	data/tasks/sciq_n2000_s0.json
+11097	raw zero-shot / QA JSON text	data/tasks/sciq_n20_s0.json
+23043	raw zero-shot / QA JSON text	data/tasks/sciq_n40_s0.json
+5967574	raw zero-shot / QA JSON text	data/tasks/sciq_train_n10300_s0.json
+260709	raw zero-shot / QA JSON text	data/tasks/sciq_train_n450_s0.json
+3073650	raw zero-shot / QA JSON text	data/tasks/sciq_train_n5300_s0.json
+43337	raw zero-shot / QA JSON text	data/tasks/winogrande_n120_s0.json
+466445	raw zero-shot / QA JSON text	data/tasks/winogrande_n2000_s0.json
+7909	raw zero-shot / QA JSON text	data/tasks/winogrande_n20_s0.json
+3753355	raw zero-shot / QA JSON text	data/tasks/winogrande_train_n10300_s0.json
+163294	raw zero-shot / QA JSON text	data/tasks/winogrande_train_n450_s0.json
+1931032	raw zero-shot / QA JSON text	data/tasks/winogrande_train_n5300_s0.json
