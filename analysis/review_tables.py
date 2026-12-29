@@ -1,4 +1,4 @@
-"""Generate LaTeX macro tables for the ACL review revision experiments.
+"""Generate LaTeX macro tables for the main and extended experiments.
 
 Produces `paper/review_tables.tex` with absolute scores (test NLL in nats, lower is better)
 and no asterisk clutter:

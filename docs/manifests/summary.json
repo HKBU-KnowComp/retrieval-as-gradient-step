@@ -1,9 +1,9 @@
 {
-  "note": "Release manifests. The accompanying paper was submitted to ACL ARR.",
+  "note": "Release manifests for Retrieval as a Local Gradient Step for Language Models.",
   "github": {
     "repo": "HKBU-KnowComp/retrieval-as-gradient-step",
-    "files": 468,
-    "bytes": 54201547
+    "files": 471,
+    "bytes": 54211037
   },
   "hf_dataset": {
     "repo": "HKBU-KnowComp/retrieval-as-gradient-step-data",

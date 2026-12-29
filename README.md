@@ -1,6 +1,6 @@
 # Retrieval as a Local Gradient Step for Language Models
 
-This is the code for *Retrieval as a Local Gradient Step for Language Models*. The paper was submitted to ACL ARR.
+This is the code for *Retrieval as a Local Gradient Step for Language Models*.
 
 The method keeps a frozen language model. It adapts the model with retrieved passages and a gradient-memory store. This repository trains the baselines, builds the stores, runs the evaluations, and rebuilds the paper tables from saved results.
 

@@ -203,7 +203,7 @@ def main() -> None:
 
     gpt2 = [r for r in ck_rows if r["path"].startswith("sibling/npscale-paper/")]
     summary = {
-        "note": "Release manifests. The accompanying paper was submitted to ACL ARR.",
+        "note": "Release manifests for Retrieval as a Local Gradient Step for Language Models.",
         "github": {
             "repo": "HKBU-KnowComp/retrieval-as-gradient-step",
             **summarize(gh_rows),

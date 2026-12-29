@@ -1,8 +1,8 @@
 # Release checklist
 
-The accompanying paper was submitted to ACL ARR. Public wording may say that
-the paper was submitted to ACL ARR. It must not say that the paper was
-accepted, published at ACL, or camera-ready.
+Public code, data, and artifact descriptions must not name a submission venue
+or claim that the accompanying paper was submitted, accepted, published, or
+camera-ready.
 
 ## Destinations
 
@@ -19,7 +19,7 @@ README, and the MIT `LICENSE`.
 
 Do not include:
 
-- `paper/` review source or PDF
+- `paper/` source or PDF
 - `/home/comp/...` local paths
 - tokens, `.env`, or cluster credentials
 
@@ -42,10 +42,12 @@ Withheld files: `docs/manifests/private-dataset.tsv`.
 
 ## Hugging Face checkpoint contents
 
-Include fine-tuned checkpoints, gradient-memory stores, and numeric result
-dumps needed to rebuild tables. Copy GPT-2 Large dumps from the sibling
-`npscale-paper/runs/gpt2_large` directory into `gpt2_large/` in the artifact
-repo. Those dumps are part of the reported GPT-2 Large replication.
+Upload the key artifacts for the main reported results: `qwen3_1.7B_base`,
+the Qwen3-0.6B / 4B / 8B gradient-memory stores, `gpt2_large`, and the model
+card. Copy GPT-2 Large dumps from the sibling `npscale-paper/runs/gpt2_large`
+directory into `gpt2_large/` in the artifact repo. Those dumps are part of
+the reported GPT-2 Large replication. Do not upload the larger ablation
+checkpoints or the full staged tree unless separately requested.
 
 Do not include:
 
